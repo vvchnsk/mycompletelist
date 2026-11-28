@@ -14,7 +14,8 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # Do not cancel in-flight deploys — that races upload-pages-artifact vs deploy-pages.
+  cancel-in-progress: false
 
 jobs:
   sync-and-deploy:
@@ -56,7 +57,8 @@ jobs:
           if git diff --staged --quiet; then
             echo "No library/backup changes"
           else
-            git commit -m "chore: sync library and save daily backup"
+            # [skip ci] avoids a second workflow that cancels/races this Pages deploy.
+            git commit -m "chore: sync library and save daily backup [skip ci]"
             git push origin HEAD:${{ github.ref_name }}
           fi
 
@@ -78,6 +80,16 @@ jobs:
         with:
           path: framevault-source/out
 
+      # Brief pause so the artifact API finishes indexing before deploy-pages fetches it.
+      - name: Wait for artifact visibility
+        run: sleep 15
+        working-directory: .
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          # Retry transient "No artifacts named github-pages" races.
+          error_count: 30
+          reporting_interval: 5000
+          timeout: 600000
