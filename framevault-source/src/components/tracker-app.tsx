@@ -136,8 +136,8 @@ export function TrackerApp({ view }: { view: AppView }) {
   const [backupTick, setBackupTick] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const authLocked = Boolean(authConfig);
-  const canEdit = !authLocked || sessionMatchesConfig(session, authConfig);
+  /** Edits always require a logged-in session (create login if none exists yet). */
+  const canEdit = sessionMatchesConfig(session, authConfig);
 
   const dailyBackups = useMemo(() => {
     if (!hydrated) return [] as DailyBackup[];
@@ -467,6 +467,7 @@ export function TrackerApp({ view }: { view: AppView }) {
                     setSession(null);
                     setEditingKey(null);
                   }}
+                  onConfigCreated={(cfg) => setAuthConfig(cfg)}
                 />
               )}
             </div>
@@ -479,9 +480,11 @@ export function TrackerApp({ view }: { view: AppView }) {
               {dailyBackups[0]
                 ? ` · latest daily copy ${dailyBackups[0].date}`
                 : ""}
-              {authLocked && !canEdit
-                ? " · view only until you log in"
-                : ""}
+              {authReady && !canEdit
+                ? " · view only — log in to edit"
+                : authReady && canEdit
+                  ? " · editing unlocked"
+                  : ""}
             </p>
             {coverNote && (
               <p className="text-center text-sm text-[var(--lamp)]">{coverNote}</p>
