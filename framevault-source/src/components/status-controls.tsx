@@ -11,6 +11,7 @@ import { STATUS_LABELS, type WatchStatus } from "@/lib/types";
 
 const STATUSES: WatchStatus[] = [
   "plan",
+  "plan_together",
   "watching",
   "completed",
   "on_hold",
@@ -28,7 +29,7 @@ export function StatusSelect({
 }) {
   return (
     <Select value={value} onValueChange={(v) => onChange(v as WatchStatus)}>
-      <SelectTrigger id={id} size="sm" className="min-w-[9.5rem] bg-[var(--surface)] border-[var(--line)]">
+      <SelectTrigger id={id} size="sm" className="min-w-[11.5rem] bg-[var(--surface)] border-[var(--line)]">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

@@ -1,4 +1,4 @@
-import type { LibraryItem, MediaKind, WatchStatus } from "./types";
+import type { LibraryItem, MediaKind, VaultTag, WatchStatus } from "./types";
 
 /** Titles that count toward activity stats and header chips. */
 export const ACTIVE_STATUSES: WatchStatus[] = ["completed", "watching"];
@@ -20,6 +20,8 @@ export function progressWatched(item: LibraryItem): number {
   return Math.max(0, current);
 }
 
+export type StatsScope = "total" | "only_me" | "with_liubov";
+
 export interface VaultActivityStats {
   films: number;
   seriesTitles: number;
@@ -30,10 +32,21 @@ export interface VaultActivityStats {
   mangaChapters: number;
 }
 
+function filterByScope(
+  items: LibraryItem[],
+  scope: StatsScope,
+): LibraryItem[] {
+  const active = items.filter((i) => isActiveStatus(i.status));
+  if (scope === "total") return active;
+  const tag: VaultTag = scope;
+  return active.filter((i) => (i.tags ?? []).includes(tag));
+}
+
 export function computeActivityStats(
   items: LibraryItem[],
+  scope: StatsScope = "total",
 ): VaultActivityStats {
-  const active = items.filter((i) => isActiveStatus(i.status));
+  const active = filterByScope(items, scope);
   const byKind = (kind: MediaKind) => active.filter((i) => i.kind === kind);
 
   const films = byKind("film").length;

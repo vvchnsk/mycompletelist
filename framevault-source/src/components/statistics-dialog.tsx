@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,11 +11,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   computeActivityStats,
+  type StatsScope,
   type VaultActivityStats,
 } from "@/lib/vault-stats";
-import type { LibraryItem } from "@/lib/types";
+import { TAG_LABELS, type LibraryItem } from "@/lib/types";
 
 function formatCount(n: number): string {
   return n.toLocaleString();
@@ -44,6 +47,26 @@ function StatRow({
   );
 }
 
+function StatsBlock({ stats }: { stats: VaultActivityStats }) {
+  return (
+    <div>
+      <StatRow label="Movies" value={stats.films} />
+      <StatRow label="Series titles" value={stats.seriesTitles} />
+      <StatRow label="Series episodes watched" value={stats.seriesEpisodes} />
+      <StatRow label="Anime titles" value={stats.animeTitles} />
+      <StatRow label="Anime episodes watched" value={stats.animeEpisodes} />
+      <StatRow label="Manga titles" value={stats.mangaTitles} />
+      <StatRow label="Manga chapters read" value={stats.mangaChapters} />
+    </div>
+  );
+}
+
+const SCOPES: { value: StatsScope; label: string }[] = [
+  { value: "total", label: "Total" },
+  { value: "only_me", label: TAG_LABELS.only_me },
+  { value: "with_liubov", label: TAG_LABELS.with_liubov },
+];
+
 export function StatisticsDialog({
   library,
   open,
@@ -53,7 +76,8 @@ export function StatisticsDialog({
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
-  const stats: VaultActivityStats = computeActivityStats(library);
+  const [scope, setScope] = useState<StatsScope>("total");
+  const stats = computeActivityStats(library, scope);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -73,40 +97,24 @@ export function StatisticsDialog({
             Activity statistics
           </DialogTitle>
           <DialogDescription className="text-[var(--ink-muted)]">
-            Completed + watching/reading only. Plan, dropped, and on-hold are
-            excluded.
+            Completed + watching/reading only. Switch between total, only me,
+            and з Коханою.
           </DialogDescription>
         </DialogHeader>
-        <div className="mt-2">
-          <StatRow label="Movies" value={stats.films} hint="Completed + watching" />
-          <StatRow
-            label="Series titles"
-            value={stats.seriesTitles}
-            hint="Completed + watching"
-          />
-          <StatRow
-            label="Series episodes watched"
-            value={stats.seriesEpisodes}
-          />
-          <StatRow
-            label="Anime titles"
-            value={stats.animeTitles}
-            hint="Completed + watching"
-          />
-          <StatRow
-            label="Anime episodes watched"
-            value={stats.animeEpisodes}
-          />
-          <StatRow
-            label="Manga titles"
-            value={stats.mangaTitles}
-            hint="Completed + reading"
-          />
-          <StatRow
-            label="Manga chapters read"
-            value={stats.mangaChapters}
-          />
-        </div>
+        <Tabs
+          value={scope}
+          onValueChange={(v) => setScope(v as StatsScope)}
+          className="mt-1"
+        >
+          <TabsList className="bg-[var(--surface-raised)] border border-[var(--line)]">
+            {SCOPES.map((s) => (
+              <TabsTrigger key={s.value} value={s.value}>
+                {s.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        <StatsBlock stats={stats} />
       </DialogContent>
     </Dialog>
   );

@@ -312,6 +312,9 @@ export function ManualAddDialog({
               <SelectContent>
                 <SelectItem value="watching">Watching</SelectItem>
                 <SelectItem value="plan">Plan to watch</SelectItem>
+                <SelectItem value="plan_together">
+                  Plan to watch з Коханою
+                </SelectItem>
                 <SelectItem value="completed">Completed</SelectItem>
                 <SelectItem value="on_hold">On hold</SelectItem>
                 <SelectItem value="dropped">Dropped</SelectItem>

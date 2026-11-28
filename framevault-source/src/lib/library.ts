@@ -79,9 +79,15 @@ export function updateStatus(
   status: WatchStatus,
 ): LibraryItem[] {
   const now = new Date().toISOString();
-  return items.map((i) =>
-    i.id === id && i.kind === kind ? { ...i, status, updatedAt: now } : i,
-  );
+  return items.map((i) => {
+    if (!(i.id === id && i.kind === kind)) return i;
+    const tags = [...(i.tags ?? [])];
+    // Planning together implies the "з Коханою" tag.
+    if (status === "plan_together" && !tags.includes("with_liubov")) {
+      tags.push("with_liubov");
+    }
+    return { ...i, status, tags, updatedAt: now };
+  });
 }
 
 export function updateRating(
@@ -230,6 +236,9 @@ export function createManualItem(input: {
         ? 0
         : undefined;
   if (total != null && current != null) current = Math.min(current, total);
+  const status =
+    input.status ??
+    (withProgress && (current ?? 0) > 0 ? "watching" : "plan");
   return {
     id,
     kind: input.kind,
@@ -239,10 +248,9 @@ export function createManualItem(input: {
     url: input.url,
     score: input.score,
     subtitle: input.subtitle,
-    status:
-      input.status ??
-      (withProgress && (current ?? 0) > 0 ? "watching" : "plan"),
+    status,
     source: "local",
+    tags: status === "plan_together" ? ["with_liubov"] : undefined,
     progressCurrent: withProgress ? current : undefined,
     progressTotal: withProgress ? total : undefined,
     progressUnit: withProgress ? unit : undefined,

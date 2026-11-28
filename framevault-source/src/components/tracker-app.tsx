@@ -689,7 +689,7 @@ export function TrackerApp({ view }: { view: AppView }) {
                 </h2>
                 <p className="text-sm text-[var(--ink-muted)]">
                   Search by name within a category. Header counts are
-                  completed + watching only. Tags: only me · with Liubov.
+                  completed + watching only. Tags: only me · з Коханою.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -753,6 +753,7 @@ export function TrackerApp({ view }: { view: AppView }) {
                   <TabsTrigger value="watching">Watching</TabsTrigger>
                   <TabsTrigger value="completed">Done</TabsTrigger>
                   <TabsTrigger value="plan">Plan</TabsTrigger>
+                  <TabsTrigger value="plan_together">Plan з Коханою</TabsTrigger>
                 </TabsList>
               </Tabs>
               <Tabs
@@ -762,7 +763,7 @@ export function TrackerApp({ view }: { view: AppView }) {
                 <TabsList className="bg-[var(--surface)] border border-[var(--line)]">
                   <TabsTrigger value="all">Any tag</TabsTrigger>
                   <TabsTrigger value="only_me">only me</TabsTrigger>
-                  <TabsTrigger value="with_liubov">with Liubov</TabsTrigger>
+                  <TabsTrigger value="with_liubov">з Коханою</TabsTrigger>
                 </TabsList>
               </Tabs>
               <div className="flex items-center gap-2">
@@ -843,13 +844,15 @@ export function TrackerApp({ view }: { view: AppView }) {
                     key={`${item.kind}-${item.id}`}
                     className="media-row library-row"
                   >
-                    <MediaPoster
-                      title={item.title}
-                      image={item.image}
-                      kind={item.kind}
-                      className="h-[4.5rem] w-12 shrink-0 rounded-md"
-                    />
-                    <div className="min-w-0 flex-1 space-y-2">
+                    <div className="poster-frame">
+                      <MediaPoster
+                        title={item.title}
+                        image={item.image}
+                        kind={item.kind}
+                        className="h-full w-full rounded-md"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-2 pl-0.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="truncate font-medium text-[var(--ink)]">
                           {item.title}
