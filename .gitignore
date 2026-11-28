@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+.env
+.env.local
+.DS_Store
+*.log
+framevault-source/node_modules/
+framevault-source/.next/
+framevault-source/out/
+framevault-source/*.tsbuildinfo

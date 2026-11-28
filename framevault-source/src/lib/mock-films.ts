@@ -9,7 +9,8 @@ export const MOCK_FILMS: SearchResult[] = [
     year: "1994",
     score: 9.3,
     subtitle: "Drama",
-    image: "https://m.media-amazon.com/images/M/MV5BMDAyY2Y4YzItYzU1Yi00YjYxLWE0YjctYjYyN2IyNzdmMzAwXkEyXkFqcGc@._V1_SX300.jpg",
+    image:
+      "https://m.media-amazon.com/images/M/MV5BMDAyY2FhYjctNDc5OS00MDNlLThiMGUtY2UxYWVkNGY2ZjljXkEyXkFqcGc@._V1_SX300.jpg",
     url: "https://www.imdb.com/title/tt0111161/",
   },
   {
@@ -19,7 +20,8 @@ export const MOCK_FILMS: SearchResult[] = [
     year: "1972",
     score: 9.2,
     subtitle: "Crime, Drama",
-    image: "https://m.media-amazon.com/images/M/MV5BNGEwYjgwOGQtYjg5ZS00Njc1LTk2ZGEtM2QwZWQ2NjdhZTE5XkEyXkFqcGc@._V1_SX300.jpg",
+    image:
+      "https://m.media-amazon.com/images/M/MV5BNGEwYjgwOGQtYjg5ZS00Njc1LTk2ZGEtM2QwZWQ2NjdhZTE5XkEyXkFqcGc@._V1_SX300.jpg",
     url: "https://www.imdb.com/title/tt0068646/",
   },
   {
@@ -29,7 +31,8 @@ export const MOCK_FILMS: SearchResult[] = [
     year: "2008",
     score: 9.0,
     subtitle: "Action, Crime, Drama",
-    image: "https://m.media-amazon.com/images/M/MV5BMTMxNTMwODM0NF5BMl5BanBnXkFtZTcwODAyMTk2Mw@@._V1_SX300.jpg",
+    image:
+      "https://m.media-amazon.com/images/M/MV5BMTMxNTMwODM0NF5BMl5BanBnXkFtZTcwODAyMTk2Mw@@._V1_SX300.jpg",
     url: "https://www.imdb.com/title/tt0468569/",
   },
   {
@@ -39,7 +42,8 @@ export const MOCK_FILMS: SearchResult[] = [
     year: "1994",
     score: 8.8,
     subtitle: "Drama, Romance",
-    image: "https://m.media-amazon.com/images/M/MV5BNDYwNzVjMTItZmU5YS00YjQ5LTljYjgtMjE2ZGIxN2M3OTMxXkEyXkFqcGc@._V1_SX300.jpg",
+    image:
+      "https://m.media-amazon.com/images/M/MV5BNDYwNzVjMTItZmU5YS00YjQ5LTljYjgtMjY2NDVmYWMyNWFmXkEyXkFqcGc@._V1_SX300.jpg",
     url: "https://www.imdb.com/title/tt0109830/",
   },
   {
@@ -49,7 +53,8 @@ export const MOCK_FILMS: SearchResult[] = [
     year: "1999",
     score: 8.8,
     subtitle: "Drama",
-    image: "https://m.media-amazon.com/images/M/MV5BOTgyOGQ1NDItNGU3Ny00MjU3LTg2YWEtNmEyYjcyNGY2MDhmXkEyXkFqcGc@._V1_SX300.jpg",
+    image:
+      "https://m.media-amazon.com/images/M/MV5BOTgyOGQ1NDItNGU3Ny00MjU3LTg2YWEtNmEyYjBiMjI1Y2M5XkEyXkFqcGc@._V1_SX300.jpg",
     url: "https://www.imdb.com/title/tt0137523/",
   },
   {
@@ -59,7 +64,8 @@ export const MOCK_FILMS: SearchResult[] = [
     year: "1994",
     score: 8.9,
     subtitle: "Crime, Drama",
-    image: "https://m.media-amazon.com/images/M/MV5BYTViYTE3ZGQtNDBlMC00ZTAyLTkyODMtZGRiZDg0MjA3YzRhaXkEyXkFqcGc@._V1_SX300.jpg",
+    image:
+      "https://m.media-amazon.com/images/M/MV5BYTViYTE3ZGQtNDBlMC00ZTAyLTkyODMtZGRiZDg0MjA2YThkXkEyXkFqcGc@._V1_SX300.jpg",
     url: "https://www.imdb.com/title/tt0110912/",
   },
   {
@@ -69,7 +75,8 @@ export const MOCK_FILMS: SearchResult[] = [
     year: "2010",
     score: 8.8,
     subtitle: "Action, Adventure, Sci-Fi",
-    image: "https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_SX300.jpg",
+    image:
+      "https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_SX300.jpg",
     url: "https://www.imdb.com/title/tt1375666/",
   },
   {
@@ -79,7 +86,8 @@ export const MOCK_FILMS: SearchResult[] = [
     year: "2014",
     score: 8.7,
     subtitle: "Adventure, Drama, Sci-Fi",
-    image: "https://m.media-amazon.com/images/M/MV5BYzdjMDAxZGItMjI2My00ODA1LTlkNzItOWFjMDU5ZDJlYWY3XkEyXkFqcGc@._V1_SX300.jpg",
+    image:
+      "https://m.media-amazon.com/images/M/MV5BYzdjMDAxZGItMjI2My00ODA1LTlkNzItOWFjMDU5ZDJlYWY3XkEyXkFqcGc@._V1_SX300.jpg",
     url: "https://www.imdb.com/title/tt0816692/",
   },
   {
@@ -89,7 +97,8 @@ export const MOCK_FILMS: SearchResult[] = [
     year: "2019",
     score: 8.5,
     subtitle: "Drama, Thriller",
-    image: "https://m.media-amazon.com/images/M/MV5BYjk1Y2U4MjQtY2ZiNS00ZmRjLTk1MjktZDlkNjZjYjQ5NTEzXkEyXkFqcGc@._V1_SX300.jpg",
+    image:
+      "https://m.media-amazon.com/images/M/MV5BYjk1Y2U4MjQtY2ZiNS00OWQyLWI3MmYtZWUwNmRjYWRiNWNhXkEyXkFqcGc@._V1_SX300.jpg",
     url: "https://www.imdb.com/title/tt6751668/",
   },
   {
@@ -99,7 +108,8 @@ export const MOCK_FILMS: SearchResult[] = [
     year: "2023",
     score: 8.3,
     subtitle: "Biography, Drama, History",
-    image: "https://m.media-amazon.com/images/M/MV5BN2JkNzgxNGE0NF5BMl5BanBnXkFtZTgwMTY5NTIzMzI@._V1_SX300.jpg",
+    image:
+      "https://m.media-amazon.com/images/M/MV5BN2JkMDc5MGQtZjg3YS00NmFiLWIyZmQtZTJmNTM5MjVmYTQ4XkEyXkFqcGc@._V1_SX300.jpg",
     url: "https://www.imdb.com/title/tt15398776/",
   },
   {
@@ -109,7 +119,8 @@ export const MOCK_FILMS: SearchResult[] = [
     year: "2001",
     score: 7.6,
     subtitle: "Adventure, Family, Fantasy",
-    image: "https://m.media-amazon.com/images/M/MV5BNTU1MzgyMDMtMzA4Zi00ZTc5LWFhZjEtZWQ5NmVhYTdlMTU5XkEyXkFqcGc@._V1_SX300.jpg",
+    image:
+      "https://m.media-amazon.com/images/M/MV5BNTU1MzgyMDMtMzBlZS00YzczLThmYWEtMjU3YmFlOWEyMjE1XkEyXkFqcGc@._V1_SX300.jpg",
     url: "https://www.imdb.com/title/tt0241527/",
   },
   {
@@ -119,7 +130,8 @@ export const MOCK_FILMS: SearchResult[] = [
     year: "2001",
     score: 8.9,
     subtitle: "Action, Adventure, Drama",
-    image: "https://m.media-amazon.com/images/M/MV5BNzIxMDQ2YTctNDY4MC00ZTRhLTk4ODQtMTVlOWY4NTdiYmMwXkEyXkFqcGc@._V1_SX300.jpg",
+    image:
+      "https://m.media-amazon.com/images/M/MV5BNzIxMDQ2YTctNDY4MC00ZTRhLTk4ODQtMTVlOWY4NTdiYmMwXkEyXkFqcGc@._V1_SX300.jpg",
     url: "https://www.imdb.com/title/tt0120737/",
   },
 ];

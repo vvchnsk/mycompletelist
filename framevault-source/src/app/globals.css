@@ -185,6 +185,82 @@
   border-radius: 0.9rem;
   background: color-mix(in oklab, var(--vault-surface) 82%, transparent);
   backdrop-filter: blur(10px);
+  text-align: left;
+  color: inherit;
+  transition: border-color 160ms ease, transform 160ms ease, background 160ms ease;
+}
+
+a.stat-chip:hover,
+button.stat-chip:hover {
+  border-color: color-mix(in oklab, var(--lamp) 40%, var(--vault-line));
+  background: color-mix(in oklab, var(--vault-raised) 88%, transparent);
+  transform: translateY(-1px);
+}
+
+a.stat-chip:focus-visible,
+button.stat-chip:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--lamp) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.stat-chip-active {
+  border-color: color-mix(in oklab, var(--lamp) 55%, var(--vault-line));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--lamp) 25%, transparent);
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.site-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--vault-line);
+  background: color-mix(in oklab, var(--vault-surface) 80%, transparent);
+  color: var(--vault-muted);
+  font-size: 0.875rem;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.site-nav-link:hover {
+  color: var(--vault-text);
+  border-color: color-mix(in oklab, var(--lamp) 35%, var(--vault-line));
+}
+
+.site-nav-link-active {
+  color: var(--vault-amber-ink);
+  background: var(--vault-amber);
+  border-color: transparent;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--vault-line);
+  background: transparent;
+  color: var(--vault-faint);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.tag-chip:hover {
+  color: var(--vault-text);
+  border-color: color-mix(in oklab, var(--lamp) 30%, var(--vault-line));
+}
+
+.tag-chip-on {
+  color: var(--vault-amber-ink);
+  background: color-mix(in oklab, var(--vault-amber) 88%, white);
+  border-color: transparent;
 }
 
 .media-row {

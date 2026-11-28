@@ -43,6 +43,7 @@ jobs:
         env:
           MAL_USERNAME: ${{ vars.MAL_USERNAME }}
           MAL_CLIENT_ID: ${{ secrets.MAL_CLIENT_ID }}
+          OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
         run: node scripts/sync-accounts.mjs
 
       - name: Commit synced library + daily backup (best effort)

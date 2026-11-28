@@ -14,6 +14,8 @@ export type WatchStatus =
 
 export type ProgressUnit = "episodes" | "chapters";
 
+export type VaultTag = "only_me" | "with_liubov";
+
 export interface SearchResult {
   id: string;
   kind: MediaKind;
@@ -32,10 +34,12 @@ export type ItemSource = "mal" | "imdb" | "local" | "demo" | "search";
 
 export interface LibraryItem extends SearchResult {
   status: WatchStatus;
+  /** Your personal score (1–10), from MAL/IMDb sync or set manually. */
   rating?: number;
   notes?: string;
   source?: ItemSource;
   account?: string;
+  tags?: VaultTag[];
   /** Episodes or chapters watched (MAL-style 7/31). */
   progressCurrent?: number;
   progressTotal?: number;
@@ -70,3 +74,18 @@ export const KIND_LABELS: Record<MediaKind, string> = {
   anime: "Anime",
   manga: "Manga",
 };
+
+export const TAG_LABELS: Record<VaultTag, string> = {
+  only_me: "only me",
+  with_liubov: "with Liubov",
+};
+
+export const ALL_TAGS: VaultTag[] = ["only_me", "with_liubov"];
+
+export type SortKey =
+  | "updated"
+  | "added"
+  | "title"
+  | "rating"
+  | "year"
+  | "status";

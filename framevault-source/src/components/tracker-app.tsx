@@ -1,10 +1,14 @@
 "use client";
 
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
+  ArrowUpDown,
   CalendarDays,
   Download,
   ExternalLink,
+  Library,
   Plus,
   RefreshCw,
   Search,
@@ -24,6 +28,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MediaPoster } from "@/components/media-poster";
 import { RatingSelect, StatusSelect } from "@/components/status-controls";
+import { TagToggles } from "@/components/tag-toggles";
 import {
   downloadDailyBackup,
   ensureDailyBackup,
@@ -32,12 +37,16 @@ import {
 } from "@/lib/daily-backup";
 import { ManualAddDialog } from "@/components/manual-add-dialog";
 import { ProgressControl } from "@/components/progress-control";
+import { enrichMissingCovers } from "@/lib/covers";
 import {
   exportLibraryJson,
   importLibraryJson,
   loadLibrary,
   removeItem,
   saveLibrary,
+  sortLibrary,
+  toggleTag,
+  updateImage,
   updateProgress,
   updateRating,
   updateStatus,
@@ -51,13 +60,34 @@ import {
   type LibraryItem,
   type MediaKind,
   type SearchResult,
+  type SortKey,
+  type VaultTag,
   type WatchStatus,
 } from "@/lib/types";
 
 type KindFilter = "all" | MediaKind;
 type StatusFilter = "all" | WatchStatus;
+type TagFilter = "all" | VaultTag;
+type AppView = "add" | "vault";
 
-export function TrackerApp() {
+const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+  { value: "updated", label: "Recently updated" },
+  { value: "added", label: "Recently added" },
+  { value: "title", label: "Title A–Z" },
+  { value: "rating", label: "My rating" },
+  { value: "year", label: "Year" },
+  { value: "status", label: "Status" },
+];
+
+function parseKindParam(raw: string | null): KindFilter {
+  if (raw === "film" || raw === "series" || raw === "anime" || raw === "manga") {
+    return raw;
+  }
+  return "all";
+}
+
+export function TrackerApp({ view }: { view: AppView }) {
+  const searchParams = useSearchParams();
   const [library, setLibrary] = useState<LibraryItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [syncMeta, setSyncMeta] = useState<{
@@ -73,8 +103,11 @@ export function TrackerApp() {
   const [searching, setSearching] = useState(false);
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [tagFilter, setTagFilter] = useState<TagFilter>("all");
+  const [sortKey, setSortKey] = useState<SortKey>("updated");
   const [isPending, startTransition] = useTransition();
   const [reloading, setReloading] = useState(false);
+  const [coverNote, setCoverNote] = useState<string | null>(null);
   const [selectedBackupDate, setSelectedBackupDate] = useState<string>("");
   const [backupTick, setBackupTick] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -109,9 +142,13 @@ export function TrackerApp() {
   }, []);
 
   useEffect(() => {
+    if (view !== "vault") return;
+    setKindFilter(parseKindParam(searchParams.get("kind")));
+  }, [searchParams, view]);
+
+  useEffect(() => {
     if (!hydrated) return;
     saveLibrary(library);
-    // Refresh today's daily copy whenever the library changes (imports + adds)
     ensureDailyBackup(library);
     queueMicrotask(() => {
       const backups = loadDailyBackups();
@@ -120,7 +157,38 @@ export function TrackerApp() {
     });
   }, [library, hydrated]);
 
+  // Progressive cover fill once after hydrate (sync also enriches on GitHub Actions).
   useEffect(() => {
+    if (!hydrated) return;
+    const controller = new AbortController();
+    const missing = library.filter((i) => !i.image);
+    if (!missing.length) return;
+
+    setCoverNote(`Fetching covers for ${missing.length} titles…`);
+    void enrichMissingCovers(
+      missing,
+      (item, image) => {
+        setLibrary((prev) =>
+          updateImage(prev, item.id, item.kind as MediaKind, image),
+        );
+      },
+      { concurrency: 3, delayMs: 100, limit: 120, signal: controller.signal },
+    ).then((filled) => {
+      if (controller.signal.aborted) return;
+      setCoverNote(
+        filled > 0
+          ? `Loaded ${filled} covers this session${missing.length > 120 ? " (more on next sync)" : ""}.`
+          : null,
+      );
+    });
+
+    return () => controller.abort();
+    // Intentionally once after hydrate — avoids re-fetch loops as covers fill.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated]);
+
+  useEffect(() => {
+    if (view !== "add") return;
     let cancelled = false;
     const q = query.trim();
     const delay =
@@ -162,15 +230,19 @@ export function TrackerApp() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [query, searchKind]);
+  }, [query, searchKind, view]);
 
   const filtered = useMemo(() => {
-    return library.filter((item) => {
+    const list = library.filter((item) => {
       if (kindFilter !== "all" && item.kind !== kindFilter) return false;
       if (statusFilter !== "all" && item.status !== statusFilter) return false;
+      if (tagFilter !== "all" && !(item.tags ?? []).includes(tagFilter)) {
+        return false;
+      }
       return true;
     });
-  }, [library, kindFilter, statusFilter]);
+    return sortLibrary(list, sortKey);
+  }, [library, kindFilter, statusFilter, tagFilter, sortKey]);
 
   const counts = useMemo(() => {
     return {
@@ -249,6 +321,29 @@ export function TrackerApp() {
     ? `MAL @${syncMeta.malUsername}`
     : "No MAL username set yet";
 
+  const stats = [
+    { label: "Tracked", value: counts.all, href: "/vault/", kind: "all" as const },
+    { label: "Films", value: counts.film, href: "/vault/?kind=film", kind: "film" as const },
+    {
+      label: "Series",
+      value: counts.series,
+      href: "/vault/?kind=series",
+      kind: "series" as const,
+    },
+    {
+      label: "Anime",
+      value: counts.anime,
+      href: "/vault/?kind=anime",
+      kind: "anime" as const,
+    },
+    {
+      label: "Manga",
+      value: counts.manga,
+      href: "/vault/?kind=manga",
+      kind: "manga" as const,
+    },
+  ];
+
   return (
     <div className="relative min-h-full">
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
@@ -263,12 +358,14 @@ export function TrackerApp() {
             <div className="space-y-3">
               <p className="brand-mark animate-rise">Framevault</p>
               <h1 className="max-w-xl text-balance text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl animate-rise delay-1">
-                Lifetime vault for every show you import.
+                {view === "add"
+                  ? "Add titles to your vault."
+                  : "Your lifetime vault."}
               </h1>
               <p className="max-w-lg text-[var(--ink-muted)] animate-rise delay-2">
-                Titles you sync or Track stay forever — even if you later delete
-                them on MyAnimeList or IMDb. Completed stays completed. Daily
-                copies are dated archives of that vault, not a rolling delete window.
+                {view === "add"
+                  ? "Search catalogs or add manually. Ratings sync from MAL and IMDb — you can also set your own score and tags."
+                  : "Append-only from sync + Track. Sort, filter, rate, and tag. Removing a title on MAL/IMDb does not remove it here."}
               </p>
               <p className="text-sm text-[var(--ink-faint)] animate-rise delay-2">
                 Synced account: {syncLabel}
@@ -280,385 +377,481 @@ export function TrackerApp() {
                   ? ` · latest daily copy ${dailyBackups[0].date}`
                   : ""}
               </p>
+              {coverNote && (
+                <p className="text-sm text-[var(--lamp)] animate-rise delay-2">
+                  {coverNote}
+                </p>
+              )}
             </div>
-            <div className="flex flex-wrap gap-2 animate-rise delay-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void reloadSynced()}
-                disabled={reloading}
-                className="border-[var(--line)] bg-[var(--surface)]"
-              >
-                <RefreshCw className={`size-4 ${reloading ? "animate-spin" : ""}`} />
-                Reload sync
-              </Button>
-              <div className="flex items-center gap-1.5">
-                <Select
-                  value={selectedBackupDate || undefined}
-                  onValueChange={setSelectedBackupDate}
-                  disabled={!dailyBackups.length}
+            <div className="flex flex-col items-stretch gap-3 animate-rise delay-2 sm:items-end">
+              <nav className="site-nav" aria-label="Primary">
+                <Link
+                  href="/"
+                  className={`site-nav-link ${view === "add" ? "site-nav-link-active" : ""}`}
                 >
-                  <SelectTrigger
+                  <Plus className="size-3.5" />
+                  Add
+                </Link>
+                <Link
+                  href="/vault/"
+                  className={`site-nav-link ${view === "vault" ? "site-nav-link-active" : ""}`}
+                >
+                  <Library className="size-3.5" />
+                  Vault
+                  {hydrated ? ` · ${library.length}` : ""}
+                </Link>
+              </nav>
+              {view === "vault" && (
+                <div className="flex flex-wrap justify-end gap-2">
+                  <Button
+                    variant="outline"
                     size="sm"
-                    className="min-w-[8.5rem] border-[var(--line)] bg-[var(--surface)]"
+                    onClick={() => void reloadSynced()}
+                    disabled={reloading}
+                    className="border-[var(--line)] bg-[var(--surface)]"
                   >
-                    <CalendarDays className="size-3.5 opacity-70" />
-                    <SelectValue placeholder="Daily copy" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {dailyBackups.map((b) => (
-                      <SelectItem key={b.date} value={b.date}>
-                        {b.date} · {b.count}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={downloadSelectedDaily}
-                  disabled={!selectedBackupDate}
-                  className="border-[var(--line)] bg-[var(--surface)]"
-                >
-                  <Download className="size-4" />
-                  Daily copy
-                </Button>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={downloadBackup}
-                disabled={!library.length}
-                className="border-[var(--line)] bg-[var(--surface)]"
-              >
-                <Download className="size-4" />
-                Export
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => fileRef.current?.click()}
-                className="border-[var(--line)] bg-[var(--surface)]"
-              >
-                <Upload className="size-4" />
-                Import
-              </Button>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="application/json,.json"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) void onImportFile(file);
-                  e.target.value = "";
-                }}
-              />
+                    <RefreshCw
+                      className={`size-4 ${reloading ? "animate-spin" : ""}`}
+                    />
+                    Reload sync
+                  </Button>
+                  <div className="flex items-center gap-1.5">
+                    <Select
+                      value={selectedBackupDate || undefined}
+                      onValueChange={setSelectedBackupDate}
+                      disabled={!dailyBackups.length}
+                    >
+                      <SelectTrigger
+                        size="sm"
+                        className="min-w-[8.5rem] border-[var(--line)] bg-[var(--surface)]"
+                      >
+                        <CalendarDays className="size-3.5 opacity-70" />
+                        <SelectValue placeholder="Daily copy" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {dailyBackups.map((b) => (
+                          <SelectItem key={b.date} value={b.date}>
+                            {b.date} · {b.count}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={downloadSelectedDaily}
+                      disabled={!selectedBackupDate}
+                      className="border-[var(--line)] bg-[var(--surface)]"
+                    >
+                      <Download className="size-4" />
+                      Daily copy
+                    </Button>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={downloadBackup}
+                    disabled={!library.length}
+                    className="border-[var(--line)] bg-[var(--surface)]"
+                  >
+                    <Download className="size-4" />
+                    Export
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fileRef.current?.click()}
+                    className="border-[var(--line)] bg-[var(--surface)]"
+                  >
+                    <Upload className="size-4" />
+                    Import
+                  </Button>
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="application/json,.json"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void onImportFile(file);
+                      e.target.value = "";
+                    }}
+                  />
+                </div>
+              )}
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5 animate-rise delay-3">
-            {[
-              { label: "Tracked", value: counts.all },
-              { label: "Films", value: counts.film },
-              { label: "Series", value: counts.series },
-              { label: "Anime", value: counts.anime },
-              { label: "Manga", value: counts.manga },
-            ].map((stat) => (
-              <div key={stat.label} className="stat-chip">
-                <span className="text-xs uppercase tracking-[0.14em] text-[var(--ink-faint)]">
-                  {stat.label}
-                </span>
-                <span className="font-heading text-2xl text-[var(--ink)]">
-                  {hydrated ? stat.value : "—"}
-                </span>
-              </div>
-            ))}
+            {stats.map((stat) => {
+              const active =
+                view === "vault" &&
+                ((stat.kind === "all" && kindFilter === "all") ||
+                  kindFilter === stat.kind);
+              return (
+                <Link
+                  key={stat.label}
+                  href={stat.href}
+                  className={`stat-chip ${active ? "stat-chip-active" : ""}`}
+                >
+                  <span className="text-xs uppercase tracking-[0.14em] text-[var(--ink-faint)]">
+                    {stat.label}
+                  </span>
+                  <span className="font-heading text-2xl text-[var(--ink)]">
+                    {hydrated ? stat.value : "—"}
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </header>
 
-      <main className="relative mx-auto grid max-w-6xl gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        <section className="space-y-5 animate-rise delay-2" aria-labelledby="search-heading">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="space-y-1">
-              <h2 id="search-heading" className="font-heading text-xl text-[var(--ink)]">
-                Add to your vault
-              </h2>
-              <p className="text-sm text-[var(--ink-muted)]">
-                Search synced catalogs, or{" "}
-                <span className="text-[var(--ink)]">Add manually</span> for
-                anything not on your MAL/IMDb lists. TV series, anime, and manga
-                get episode/chapter progress like 7/31.
-              </p>
-            </div>
-            <ManualAddDialog onAdd={addManualItem} />
-          </div>
-
-          <Tabs
-            value={searchKind}
-            onValueChange={(v) => {
-              setSearchKind(v as MediaKind);
-              setQuery("");
-            }}
+      <main className="relative mx-auto max-w-6xl px-5 py-10 sm:px-8">
+        {view === "add" ? (
+          <section
+            className="mx-auto max-w-2xl space-y-5 animate-rise delay-2"
+            aria-labelledby="search-heading"
           >
-            <TabsList className="bg-[var(--surface)] border border-[var(--line)]">
-              <TabsTrigger value="film">Films</TabsTrigger>
-              <TabsTrigger value="series">TV series</TabsTrigger>
-              <TabsTrigger value="anime">Anime</TabsTrigger>
-              <TabsTrigger value="manga">Manga</TabsTrigger>
-            </TabsList>
-          </Tabs>
-
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--ink-faint)]" />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={
-                searchKind === "film"
-                  ? "Search films (e.g. Inception)"
-                  : searchKind === "series"
-                    ? "Search TV series (e.g. Breaking Bad)"
-                    : searchKind === "anime"
-                      ? "Search anime (e.g. Frieren)"
-                      : "Search manga (e.g. Berserk)"
-              }
-              className="h-11 border-[var(--line)] bg-[var(--surface)] pl-10"
-              aria-label="Search titles"
-            />
-          </div>
-
-          {searching && (
-            <p className="text-sm text-[var(--ink-muted)]">Searching…</p>
-          )}
-          {searchMessage && !searchError && (
-            <p className="text-sm text-[var(--ink-muted)]">{searchMessage}</p>
-          )}
-          {searchError && (
-            <p className="text-sm text-red-300" role="alert">
-              {searchError}
-            </p>
-          )}
-
-          <ul className="space-y-2">
-            {results.map((result) => {
-              const tracked = isTracked(result);
-              return (
-                <li key={`${result.kind}-${result.id}`} className="media-row">
-                  <MediaPoster
-                    title={result.title}
-                    image={result.image}
-                    kind={result.kind}
-                    className="h-16 w-11 shrink-0 rounded-md"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="truncate font-medium text-[var(--ink)]">
-                        {result.title}
-                      </p>
-                      <Badge
-                        variant="secondary"
-                        className="bg-[var(--surface-raised)] text-[var(--ink-muted)]"
-                      >
-                        {KIND_LABELS[result.kind]}
-                      </Badge>
-                    </div>
-                    <p className="truncate text-sm text-[var(--ink-muted)]">
-                      {[
-                        result.year,
-                        result.subtitle,
-                        result.score != null ? `${result.score}` : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                  </div>
-                  <Button
-                    size="sm"
-                    disabled={tracked || isPending}
-                    onClick={() => addToLibrary(result)}
-                    className="shrink-0 bg-[var(--lamp)] text-[var(--lamp-ink)] hover:bg-[var(--lamp-hot)]"
-                  >
-                    {tracked ? (
-                      "Added"
-                    ) : (
-                      <>
-                        <Plus className="size-4" />
-                        Track
-                      </>
-                    )}
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-
-          {!searching && query.trim() && !results.length && !searchError && (
-            <p className="text-sm text-[var(--ink-muted)]">No matches found.</p>
-          )}
-        </section>
-
-        <section className="space-y-5 animate-rise delay-3" aria-labelledby="library-heading">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="space-y-1">
-              <h2 id="library-heading" className="font-heading text-xl text-[var(--ink)]">
-                Your lifetime vault
-              </h2>
-              <p className="text-sm text-[var(--ink-muted)]">
-                Append-only from sync + Track. Removing a title on MAL/IMDb does
-                not remove it here. Trash only removes if you confirm.
-              </p>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="space-y-1">
+                <h2
+                  id="search-heading"
+                  className="font-heading text-xl text-[var(--ink)]"
+                >
+                  Add to your vault
+                </h2>
+                <p className="text-sm text-[var(--ink-muted)]">
+                  Search synced catalogs, or{" "}
+                  <span className="text-[var(--ink)]">Add manually</span>. Open{" "}
+                  <Link href="/vault/" className="text-[var(--lamp)] hover:underline">
+                    Vault
+                  </Link>{" "}
+                  to sort, rate, and tag what you already track.
+                </p>
+              </div>
+              <ManualAddDialog onAdd={addManualItem} />
             </div>
-          </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Tabs
-              value={kindFilter}
-              onValueChange={(v) => setKindFilter(v as KindFilter)}
+              value={searchKind}
+              onValueChange={(v) => {
+                setSearchKind(v as MediaKind);
+                setQuery("");
+              }}
             >
               <TabsList className="bg-[var(--surface)] border border-[var(--line)]">
-                <TabsTrigger value="all">All</TabsTrigger>
                 <TabsTrigger value="film">Films</TabsTrigger>
-                <TabsTrigger value="series">Series</TabsTrigger>
+                <TabsTrigger value="series">TV series</TabsTrigger>
                 <TabsTrigger value="anime">Anime</TabsTrigger>
                 <TabsTrigger value="manga">Manga</TabsTrigger>
               </TabsList>
             </Tabs>
-            <Tabs
-              value={statusFilter}
-              onValueChange={(v) => setStatusFilter(v as StatusFilter)}
-            >
-              <TabsList className="bg-[var(--surface)] border border-[var(--line)]">
-                <TabsTrigger value="all">Any status</TabsTrigger>
-                <TabsTrigger value="watching">Watching</TabsTrigger>
-                <TabsTrigger value="completed">Done</TabsTrigger>
-                <TabsTrigger value="plan">Plan</TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
 
-          {!hydrated ? (
-            <p className="text-sm text-[var(--ink-muted)]">Loading library…</p>
-          ) : filtered.length === 0 ? (
-            <div className="empty-state">
-              <p className="font-heading text-lg text-[var(--ink)]">
-                Nothing on the shelf yet
-              </p>
-              <p className="mt-1 max-w-sm text-sm text-[var(--ink-muted)]">
-                Sync your MAL/IMDb accounts or Track a title — everything you
-                add stays in this vault for good.
-              </p>
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--ink-faint)]" />
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={
+                  searchKind === "film"
+                    ? "Search films (e.g. Inception)"
+                    : searchKind === "series"
+                      ? "Search TV series (e.g. Breaking Bad)"
+                      : searchKind === "anime"
+                        ? "Search anime (e.g. Frieren)"
+                        : "Search manga (e.g. Berserk)"
+                }
+                className="h-11 border-[var(--line)] bg-[var(--surface)] pl-10"
+                aria-label="Search titles"
+              />
             </div>
-          ) : (
+
+            {searching && (
+              <p className="text-sm text-[var(--ink-muted)]">Searching…</p>
+            )}
+            {searchMessage && !searchError && (
+              <p className="text-sm text-[var(--ink-muted)]">{searchMessage}</p>
+            )}
+            {searchError && (
+              <p className="text-sm text-red-300" role="alert">
+                {searchError}
+              </p>
+            )}
+
             <ul className="space-y-2">
-              {filtered.map((item) => (
-                <li key={`${item.kind}-${item.id}`} className="media-row library-row">
-                  <MediaPoster
-                    title={item.title}
-                    image={item.image}
-                    kind={item.kind}
-                    className="h-[4.5rem] w-12 shrink-0 rounded-md"
-                  />
-                  <div className="min-w-0 flex-1 space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="truncate font-medium text-[var(--ink)]">
-                        {item.title}
-                      </p>
-                      <Badge
-                        variant="secondary"
-                        className="bg-[var(--surface-raised)] text-[var(--ink-muted)]"
-                      >
-                        {KIND_LABELS[item.kind]}
-                      </Badge>
-                      {item.source && (
-                        <Badge
-                          variant="outline"
-                          className="border-[var(--line)] text-[var(--ink-faint)]"
-                        >
-                          {item.source}
-                          {item.account ? ` · ${item.account}` : ""}
-                        </Badge>
-                      )}
-                      {item.removedFromSource && (
-                        <Badge
-                          variant="outline"
-                          className="border-[var(--lamp)]/40 text-[var(--lamp)]"
-                        >
-                          Kept after source delete
-                        </Badge>
-                      )}
-                      {item.url && (
-                        <a
-                          href={item.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-[var(--lamp)] hover:text-[var(--lamp-hot)]"
-                        >
-                          Source
-                          <ExternalLink className="size-3" />
-                        </a>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <StatusSelect
-                        value={item.status}
-                        onChange={(status) =>
-                          setLibrary((prev) =>
-                            updateStatus(prev, item.id, item.kind, status),
-                          )
-                        }
-                      />
-                      <RatingSelect
-                        value={item.rating}
-                        onChange={(rating) =>
-                          setLibrary((prev) =>
-                            updateRating(prev, item.id, item.kind, rating),
-                          )
-                        }
-                      />
-                      <span className="text-xs text-[var(--ink-faint)]">
-                        {STATUS_LABELS[item.status]}
-                      </span>
-                    </div>
-                    <ProgressControl
-                      item={item}
-                      onChange={(patch) =>
-                        setLibrary((prev) =>
-                          updateProgress(prev, item.id, item.kind, patch),
-                        )
-                      }
+              {results.map((result) => {
+                const tracked = isTracked(result);
+                return (
+                  <li key={`${result.kind}-${result.id}`} className="media-row">
+                    <MediaPoster
+                      title={result.title}
+                      image={result.image}
+                      kind={result.kind}
+                      className="h-16 w-11 shrink-0 rounded-md"
                     />
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Remove ${item.title} from vault`}
-                    onClick={() => {
-                      const ok = window.confirm(
-                        `Remove “${item.title}” from your lifetime vault? This does not affect MyAnimeList or IMDb.`,
-                      );
-                      if (ok) {
-                        setLibrary((prev) =>
-                          removeItem(prev, item.id, item.kind),
-                        );
-                      }
-                    }}
-                    className="shrink-0 text-[var(--ink-faint)] hover:text-red-300"
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </li>
-              ))}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="truncate font-medium text-[var(--ink)]">
+                          {result.title}
+                        </p>
+                        <Badge
+                          variant="secondary"
+                          className="bg-[var(--surface-raised)] text-[var(--ink-muted)]"
+                        >
+                          {KIND_LABELS[result.kind]}
+                        </Badge>
+                      </div>
+                      <p className="truncate text-sm text-[var(--ink-muted)]">
+                        {[
+                          result.year,
+                          result.subtitle,
+                          result.score != null ? `${result.score}` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    </div>
+                    <Button
+                      size="sm"
+                      disabled={tracked || isPending}
+                      onClick={() => addToLibrary(result)}
+                      className="shrink-0 bg-[var(--lamp)] text-[var(--lamp-ink)] hover:bg-[var(--lamp-hot)]"
+                    >
+                      {tracked ? (
+                        "Added"
+                      ) : (
+                        <>
+                          <Plus className="size-4" />
+                          Track
+                        </>
+                      )}
+                    </Button>
+                  </li>
+                );
+              })}
             </ul>
-          )}
-        </section>
+
+            {!searching && query.trim() && !results.length && !searchError && (
+              <p className="text-sm text-[var(--ink-muted)]">No matches found.</p>
+            )}
+          </section>
+        ) : (
+          <section className="space-y-5 animate-rise delay-3" aria-labelledby="library-heading">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="space-y-1">
+                <h2
+                  id="library-heading"
+                  className="font-heading text-xl text-[var(--ink)]"
+                >
+                  Lifetime vault
+                </h2>
+                <p className="text-sm text-[var(--ink-muted)]">
+                  Your MAL/IMDb scores import on sync. Change any rating below —
+                  your edit stays in the vault. Tags: only me · with Liubov.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <ArrowUpDown className="size-4 text-[var(--ink-faint)]" />
+                <Select
+                  value={sortKey}
+                  onValueChange={(v) => setSortKey(v as SortKey)}
+                >
+                  <SelectTrigger
+                    size="sm"
+                    className="min-w-[10.5rem] border-[var(--line)] bg-[var(--surface)]"
+                  >
+                    <SelectValue placeholder="Sort" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SORT_OPTIONS.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
+              <Tabs
+                value={kindFilter}
+                onValueChange={(v) => setKindFilter(v as KindFilter)}
+              >
+                <TabsList className="bg-[var(--surface)] border border-[var(--line)]">
+                  <TabsTrigger value="all">All</TabsTrigger>
+                  <TabsTrigger value="film">Films</TabsTrigger>
+                  <TabsTrigger value="series">Series</TabsTrigger>
+                  <TabsTrigger value="anime">Anime</TabsTrigger>
+                  <TabsTrigger value="manga">Manga</TabsTrigger>
+                </TabsList>
+              </Tabs>
+              <Tabs
+                value={statusFilter}
+                onValueChange={(v) => setStatusFilter(v as StatusFilter)}
+              >
+                <TabsList className="bg-[var(--surface)] border border-[var(--line)]">
+                  <TabsTrigger value="all">Any status</TabsTrigger>
+                  <TabsTrigger value="watching">Watching</TabsTrigger>
+                  <TabsTrigger value="completed">Done</TabsTrigger>
+                  <TabsTrigger value="plan">Plan</TabsTrigger>
+                </TabsList>
+              </Tabs>
+              <Tabs
+                value={tagFilter}
+                onValueChange={(v) => setTagFilter(v as TagFilter)}
+              >
+                <TabsList className="bg-[var(--surface)] border border-[var(--line)]">
+                  <TabsTrigger value="all">Any tag</TabsTrigger>
+                  <TabsTrigger value="only_me">only me</TabsTrigger>
+                  <TabsTrigger value="with_liubov">with Liubov</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+
+            {!hydrated ? (
+              <p className="text-sm text-[var(--ink-muted)]">Loading library…</p>
+            ) : filtered.length === 0 ? (
+              <div className="empty-state">
+                <p className="font-heading text-lg text-[var(--ink)]">
+                  Nothing matches these filters
+                </p>
+                <p className="mt-1 max-w-sm text-sm text-[var(--ink-muted)]">
+                  Try another kind/tag, or{" "}
+                  <Link href="/" className="text-[var(--lamp)] hover:underline">
+                    add a title
+                  </Link>
+                  .
+                </p>
+              </div>
+            ) : (
+              <ul className="space-y-2">
+                {filtered.map((item) => (
+                  <li
+                    key={`${item.kind}-${item.id}`}
+                    className="media-row library-row"
+                  >
+                    <MediaPoster
+                      title={item.title}
+                      image={item.image}
+                      kind={item.kind}
+                      className="h-[4.5rem] w-12 shrink-0 rounded-md"
+                    />
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="truncate font-medium text-[var(--ink)]">
+                          {item.title}
+                        </p>
+                        <Badge
+                          variant="secondary"
+                          className="bg-[var(--surface-raised)] text-[var(--ink-muted)]"
+                        >
+                          {KIND_LABELS[item.kind]}
+                        </Badge>
+                        {item.source && (
+                          <Badge
+                            variant="outline"
+                            className="border-[var(--line)] text-[var(--ink-faint)]"
+                          >
+                            {item.source}
+                            {item.account ? ` · ${item.account}` : ""}
+                          </Badge>
+                        )}
+                        {item.score != null && (
+                          <span className="text-xs text-[var(--ink-faint)]">
+                            catalog {item.score}
+                          </span>
+                        )}
+                        {item.removedFromSource && (
+                          <Badge
+                            variant="outline"
+                            className="border-[var(--lamp)]/40 text-[var(--lamp)]"
+                          >
+                            Kept after source delete
+                          </Badge>
+                        )}
+                        {item.url && (
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-xs text-[var(--lamp)] hover:text-[var(--lamp-hot)]"
+                          >
+                            Source
+                            <ExternalLink className="size-3" />
+                          </a>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <StatusSelect
+                          value={item.status}
+                          onChange={(status) =>
+                            setLibrary((prev) =>
+                              updateStatus(prev, item.id, item.kind, status),
+                            )
+                          }
+                        />
+                        <RatingSelect
+                          value={item.rating}
+                          onChange={(rating) =>
+                            setLibrary((prev) =>
+                              updateRating(prev, item.id, item.kind, rating),
+                            )
+                          }
+                        />
+                        <span className="text-xs text-[var(--ink-faint)]">
+                          {STATUS_LABELS[item.status]}
+                          {item.rating != null ? ` · my ${item.rating}/10` : ""}
+                        </span>
+                      </div>
+                      <TagToggles
+                        tags={item.tags}
+                        onToggle={(tag) =>
+                          setLibrary((prev) =>
+                            toggleTag(prev, item.id, item.kind, tag),
+                          )
+                        }
+                      />
+                      <ProgressControl
+                        item={item}
+                        onChange={(patch) =>
+                          setLibrary((prev) =>
+                            updateProgress(prev, item.id, item.kind, patch),
+                          )
+                        }
+                      />
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Remove ${item.title} from vault`}
+                      onClick={() => {
+                        const ok = window.confirm(
+                          `Remove “${item.title}” from your lifetime vault? This does not affect MyAnimeList or IMDb.`,
+                        );
+                        if (ok) {
+                          setLibrary((prev) =>
+                            removeItem(prev, item.id, item.kind),
+                          );
+                        }
+                      }}
+                      className="shrink-0 text-[var(--ink-faint)] hover:text-red-300"
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
       </main>
 
       <footer className="relative border-t border-[var(--line)]">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-sm text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p>Framevault · GitHub Actions sync · GitHub Pages host</p>
-          <p>MAL account via API · IMDb via your CSV export</p>
+          <p>MAL + IMDb ratings via API/CSV · your scores & tags stay local</p>
         </div>
       </footer>
     </div>

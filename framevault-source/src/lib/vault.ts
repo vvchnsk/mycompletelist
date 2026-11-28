@@ -129,6 +129,10 @@ export function mergeLifetimeLibraries(
       rating: newerLocal
         ? (item.rating ?? existing.rating)
         : (existing.rating ?? item.rating),
+      // Prefer any available cover; local enrichment often fills IMDb blanks.
+      image: item.image || existing.image,
+      // Tags are always local / user-owned.
+      tags: item.tags?.length ? item.tags : existing.tags,
       progressCurrent: Math.max(
         existing.progressCurrent ?? 0,
         item.progressCurrent ?? 0,

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Film, BookOpen, Clapperboard, Tv } from "lucide-react";
 import type { MediaKind } from "@/lib/types";
 
@@ -22,8 +23,9 @@ export function MediaPoster({
   className?: string;
 }) {
   const Icon = ICONS[kind];
+  const [broken, setBroken] = useState(false);
 
-  if (image) {
+  if (image && !broken) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
@@ -31,6 +33,7 @@ export function MediaPoster({
         alt=""
         className={`object-cover bg-[var(--surface-raised)] ${className}`}
         loading="lazy"
+        onError={() => setBroken(true)}
       />
     );
   }

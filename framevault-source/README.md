@@ -121,9 +121,11 @@ Example: user `alex`, repo `framevault` → `https://alex.github.io/framevault/`
 
 On the site you should see:
 
-- Your synced titles in **Your library**
-- Account line like `Synced account: MAL @yourname`
-- **Reload sync** after a new Action run
+- **Add** (home) — search and Track titles; no vault list on the front page
+- **Vault** — full lifetime list with sort, filters, ratings, and tags
+- Clickable **Films / Series / Anime / Manga** stats open that slice of the vault
+- Ratings from MAL/IMDb sync, plus your own scores and tags (`only me`, `with Liubov`)
+- Covers filled during sync (IMDb suggestion / TVMaze; optional `OMDB_API_KEY` secret)
 
 ---
 
@@ -135,10 +137,11 @@ On the site you should see:
 | New IMDb ratings | Re-export CSV → replace `data/imdb/ratings.csv` → push (or run workflow) |
 | Switch MAL user | Change `MAL_USERNAME` (or `data/accounts.json`) → run workflow |
 
-Local edits in the browser (status/rating/episode progress) stay on that device until you Export JSON; they merge with the next sync.
+Local edits in the browser (status/rating/episode progress/tags) stay on that device until you Export JSON; they merge with the next sync.
 
 **Manual add:** use **Add manually** for anything not on your synced MAL/IMDb lists (including TV series).  
-**Progress:** TV series, anime, and manga show a MAL-style bar and `7/31` counters (episodes or chapters). Synced MAL progress is imported when available; you can edit it anytime. IMDb CSV rows typed as TV series import as **TV series** with episode tracking.
+**Progress:** TV series, anime, and manga show a MAL-style bar and `7/31` counters (episodes or chapters). Synced MAL progress is imported when available; you can edit it anytime. IMDb CSV rows typed as TV series import as **TV series** with episode tracking.  
+**Covers:** IMDb CSV has no posters — sync looks them up automatically. The browser also fills missing covers after load.
 
 ### 8. Lifetime vault (not a 90-day window)
 

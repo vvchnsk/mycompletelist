@@ -318,6 +318,111 @@ async function syncImdb(csvRelPath) {
   return items;
 }
 
+function normalizePoster(url) {
+  if (url.includes("m.media-amazon.com") && url.includes("._V1_")) {
+    return url
+      .replace(/\._V1_[^.]+\.jpg/i, "._V1_SX300.jpg")
+      .replace(/\._V1_\.jpg/i, "._V1_SX300.jpg");
+  }
+  return url;
+}
+
+async function imdbSuggestionCover(imdbId) {
+  if (!/^tt\d+$/i.test(imdbId)) return undefined;
+  const letter = imdbId[0].toLowerCase();
+  try {
+    const data = await fetchJson(
+      `https://v3.sg.media-imdb.com/suggestion/${letter}/${imdbId}.json`,
+    );
+    const hit = (data.d ?? []).find((row) => row.id === imdbId);
+    if (!hit?.i) return undefined;
+    const imageUrl = typeof hit.i === "string" ? hit.i : hit.i.imageUrl;
+    return imageUrl ? normalizePoster(imageUrl) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function tvmazeCover(imdbId) {
+  if (!/^tt\d+$/i.test(imdbId)) return undefined;
+  try {
+    const data = await fetchJson(
+      `https://api.tvmaze.com/lookup/shows?imdb=${encodeURIComponent(imdbId)}`,
+    );
+    return data.image?.medium || data.image?.original || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function omdbCover(imdbId, apiKey) {
+  if (!apiKey || !/^tt\d+$/i.test(imdbId)) return undefined;
+  try {
+    const data = await fetchJson(
+      `https://www.omdbapi.com/?i=${encodeURIComponent(imdbId)}&apikey=${encodeURIComponent(apiKey)}`,
+    );
+    if (data.Poster && data.Poster !== "N/A") return data.Poster;
+  } catch {
+    /* ignore */
+  }
+  return undefined;
+}
+
+async function resolveCoverForItem(item, omdbKey) {
+  if (item.image) return item.image;
+  if (item.id?.startsWith("tt")) {
+    const fromImdb = await imdbSuggestionCover(item.id);
+    if (fromImdb) return fromImdb;
+    if (item.kind === "series") {
+      const fromTv = await tvmazeCover(item.id);
+      if (fromTv) return fromTv;
+    }
+    const fromOmdb = await omdbCover(item.id, omdbKey);
+    if (fromOmdb) return fromOmdb;
+  }
+  return undefined;
+}
+
+/** Fill blank posters for IMDb CSV rows (and anything else missing art). */
+async function enrichMissingCovers(items) {
+  const omdbKey = (process.env.OMDB_API_KEY || "").trim();
+  const missing = items.filter((i) => !i.image);
+  if (!missing.length) {
+    console.log("Covers: all titles already have posters");
+    return items;
+  }
+
+  console.log(`Covers: enriching ${missing.length} titles without posters…`);
+  const map = new Map(items.map((i) => [`${i.kind}:${i.id}`, { ...i }]));
+  const concurrency = 6;
+  let cursor = 0;
+  let filled = 0;
+
+  async function worker() {
+    while (cursor < missing.length) {
+      const index = cursor++;
+      const item = missing[index];
+      const image = await resolveCoverForItem(item, omdbKey);
+      if (image) {
+        const key = `${item.kind}:${item.id}`;
+        const prev = map.get(key);
+        if (prev) map.set(key, { ...prev, image });
+        filled += 1;
+      }
+      if (index % 40 === 39) {
+        console.log(`Covers: ${index + 1}/${missing.length} checked (${filled} filled)`);
+      }
+      await new Promise((r) => setTimeout(r, 80));
+    }
+  }
+
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, missing.length) }, () => worker()),
+  );
+  console.log(`Covers: filled ${filled}/${missing.length}`);
+  return [...map.values()];
+}
+
 function demoLibrary() {
   const t = nowIso();
   return [
@@ -484,6 +589,8 @@ async function main() {
     vault = demoLibrary();
     console.log("No account data yet — seeding sample titles so Pages still works");
   }
+
+  vault = await enrichMissingCovers(vault);
 
   const finalItems = vault.sort((a, b) =>
     String(b.updatedAt).localeCompare(String(a.updatedAt)),

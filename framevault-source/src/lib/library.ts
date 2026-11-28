@@ -1,4 +1,10 @@
-import type { LibraryItem, SearchResult, WatchStatus } from "./types";
+import type {
+  LibraryItem,
+  SearchResult,
+  SortKey,
+  VaultTag,
+  WatchStatus,
+} from "./types";
 import { supportsProgress } from "./types";
 
 const STORAGE_KEY = "framevault-library-v1";
@@ -88,6 +94,67 @@ export function updateRating(
   return items.map((i) =>
     i.id === id && i.kind === kind ? { ...i, rating, updatedAt: now } : i,
   );
+}
+
+export function updateImage(
+  items: LibraryItem[],
+  id: string,
+  kind: LibraryItem["kind"],
+  image: string,
+): LibraryItem[] {
+  return items.map((i) =>
+    i.id === id && i.kind === kind && !i.image ? { ...i, image } : i,
+  );
+}
+
+export function toggleTag(
+  items: LibraryItem[],
+  id: string,
+  kind: LibraryItem["kind"],
+  tag: VaultTag,
+): LibraryItem[] {
+  const now = new Date().toISOString();
+  return items.map((i) => {
+    if (!(i.id === id && i.kind === kind)) return i;
+    const current = i.tags ?? [];
+    const tags = current.includes(tag)
+      ? current.filter((t) => t !== tag)
+      : [...current, tag];
+    return { ...i, tags, updatedAt: now };
+  });
+}
+
+export function sortLibrary(
+  items: LibraryItem[],
+  sort: SortKey,
+): LibraryItem[] {
+  const copy = [...items];
+  copy.sort((a, b) => {
+    switch (sort) {
+      case "title":
+        return a.title.localeCompare(b.title, undefined, {
+          sensitivity: "base",
+        });
+      case "rating": {
+        const ar = a.rating ?? -1;
+        const br = b.rating ?? -1;
+        return br - ar || a.title.localeCompare(b.title);
+      }
+      case "year": {
+        const ay = Number.parseInt(a.year || "0", 10) || 0;
+        const by = Number.parseInt(b.year || "0", 10) || 0;
+        return by - ay || a.title.localeCompare(b.title);
+      }
+      case "status":
+        return a.status.localeCompare(b.status) || a.title.localeCompare(b.title);
+      case "added":
+        return b.addedAt.localeCompare(a.addedAt);
+      case "updated":
+      default:
+        return b.updatedAt.localeCompare(a.updatedAt);
+    }
+  });
+  return copy;
 }
 
 export function updateProgress(
