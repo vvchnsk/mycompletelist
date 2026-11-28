@@ -467,7 +467,6 @@ export function TrackerApp({ view }: { view: AppView }) {
                     setSession(null);
                     setEditingKey(null);
                   }}
-                  onConfigCreated={(cfg) => setAuthConfig(cfg)}
                 />
               )}
             </div>

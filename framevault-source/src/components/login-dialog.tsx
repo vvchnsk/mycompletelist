@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Lock, LogIn, LogOut, UserPlus } from "lucide-react";
+import { Lock, LogIn, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,34 +14,26 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { AuthConfig, AuthSession } from "@/lib/auth";
-import { createLocalAuthConfig, verifyLogin } from "@/lib/auth";
+import { verifyLogin } from "@/lib/auth";
 
 export function LoginControls({
   config,
   session,
   onLogin,
   onLogout,
-  onConfigCreated,
 }: {
   config: AuthConfig | null;
   session: AuthSession | null;
   onLogin: (session: AuthSession) => void;
   onLogout: () => void;
-  onConfigCreated: (config: AuthConfig) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<"login" | "create">(
-    config ? "login" : "create",
-  );
   const [username, setUsername] = useState(config?.username ?? "");
   const [password, setPassword] = useState("");
-  const [password2, setPassword2] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const loggedIn = Boolean(session);
-
-  if (loggedIn && session) {
+  if (session) {
     return (
       <Button
         variant="outline"
@@ -55,34 +47,25 @@ export function LoginControls({
     );
   }
 
+  if (!config) {
+    return (
+      <div className="max-w-sm rounded-lg border border-[var(--lamp)]/40 bg-[var(--surface)] px-3 py-2 text-left text-xs text-[var(--ink-muted)]">
+        <p className="font-medium text-[var(--lamp)]">Edits locked</p>
+        <p className="mt-1">
+          Add GitHub secrets <code className="text-[var(--ink)]">VAULT_USERNAME</code>{" "}
+          and <code className="text-[var(--ink)]">VAULT_PASSWORD</code>, then re-run
+          the Actions workflow. Only that login can edit.
+        </p>
+      </div>
+    );
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!config) return;
     setBusy(true);
     setError(null);
     try {
-      if (mode === "create" || !config) {
-        if (password.length < 6) {
-          setError("Password must be at least 6 characters.");
-          return;
-        }
-        if (password !== password2) {
-          setError("Passwords do not match.");
-          return;
-        }
-        if (!username.trim()) {
-          setError("Enter a login name.");
-          return;
-        }
-        const created = await createLocalAuthConfig(username, password);
-        onConfigCreated(created);
-        const next = await verifyLogin(created, username, password);
-        if (next) onLogin(next);
-        setPassword("");
-        setPassword2("");
-        setOpen(false);
-        return;
-      }
-
       const next = await verifyLogin(config, username, password);
       if (!next) {
         setError("Wrong login or password.");
@@ -96,17 +79,8 @@ export function LoginControls({
     }
   }
 
-  const creating = mode === "create" || !config;
-
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        setError(null);
-        if (next) setMode(config ? "login" : "create");
-      }}
-    >
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button
           variant="outline"
@@ -114,18 +88,15 @@ export function LoginControls({
           className="border-[var(--lamp)] bg-[var(--surface)] text-[var(--lamp)]"
         >
           <Lock className="size-4" />
-          {config ? "Log in to edit" : "Create login to edit"}
+          Log in to edit
         </Button>
       </DialogTrigger>
       <DialogContent className="border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle className="font-heading text-xl">
-            {creating ? "Create owner login" : "Owner login"}
-          </DialogTitle>
+          <DialogTitle className="font-heading text-xl">Owner login</DialogTitle>
           <DialogDescription className="text-[var(--ink-muted)]">
-            {creating
-              ? "Set a login and password for this device. Edits stay locked until you sign in."
-              : "Enter your login to unlock edits on this device. Viewing stays public."}
+            Only your GitHub-secret credentials unlock edits. Anyone else can
+            view, not change.
           </DialogDescription>
         </DialogHeader>
         <form className="space-y-3" onSubmit={(e) => void submit(e)}>
@@ -145,47 +116,25 @@ export function LoginControls({
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              autoComplete={creating ? "new-password" : "current-password"}
+              autoComplete="current-password"
               className="border-[var(--line)] bg-[var(--vault-ink,#071014)]"
               required
             />
           </label>
-          {creating && (
-            <label className="grid gap-1.5 text-sm">
-              <span className="text-[var(--ink-muted)]">Confirm password</span>
-              <Input
-                type="password"
-                value={password2}
-                onChange={(e) => setPassword2(e.target.value)}
-                autoComplete="new-password"
-                className="border-[var(--line)] bg-[var(--vault-ink,#071014)]"
-                required
-              />
-            </label>
-          )}
           {error && (
             <p className="text-sm text-red-300" role="alert">
               {error}
             </p>
           )}
-          <DialogFooter className="flex-col gap-2 sm:flex-col">
+          <DialogFooter>
             <Button
               type="submit"
               disabled={busy}
-              className="w-full bg-[var(--lamp)] text-[var(--lamp-ink)] hover:bg-[var(--lamp-hot)]"
+              className="bg-[var(--lamp)] text-[var(--lamp-ink)] hover:bg-[var(--lamp-hot)]"
             >
-              {creating ? (
-                <UserPlus className="size-4" />
-              ) : (
-                <LogIn className="size-4" />
-              )}
-              {busy ? "Please wait…" : creating ? "Create & unlock" : "Log in"}
+              <LogIn className="size-4" />
+              {busy ? "Checking…" : "Log in"}
             </Button>
-            {config?.local && creating === false && (
-              <p className="text-center text-xs text-[var(--ink-faint)]">
-                Local login for this browser only
-              </p>
-            )}
           </DialogFooter>
         </form>
       </DialogContent>
