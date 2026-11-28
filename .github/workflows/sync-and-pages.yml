@@ -6,15 +6,6 @@ on:
     - cron: "0 6 * * *"
   push:
     branches: [main]
-    paths:
-      - "data/**"
-      - "src/**"
-      - "public/**"
-      - "scripts/sync-accounts.mjs"
-      - "package.json"
-      - "package-lock.json"
-      - "next.config.ts"
-      - ".github/workflows/sync-and-pages.yml"
 
 permissions:
   contents: write
@@ -28,6 +19,9 @@ concurrency:
 jobs:
   sync-and-deploy:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: framevault-source
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -38,6 +32,7 @@ jobs:
         with:
           node-version: "22"
           cache: npm
+          cache-dependency-path: framevault-source/package-lock.json
 
       - name: Install
         run: npm ci
@@ -49,10 +44,11 @@ jobs:
         run: node scripts/sync-accounts.mjs
 
       - name: Commit synced library + daily backup (best effort)
+        working-directory: .
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/library.json data/backups public/data/backups
+          git add framevault-source/public/data/library.json framevault-source/data/backups framevault-source/public/data/backups
           if git diff --staged --quiet; then
             echo "No library/backup changes"
           else
@@ -70,7 +66,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: out
+          path: framevault-source/out
 
       - name: Deploy to GitHub Pages
         id: deployment
