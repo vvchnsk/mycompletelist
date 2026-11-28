@@ -32,7 +32,21 @@ Runs **on GitHub only**: Actions syncs your accounts → Pages hosts the site.
 
 ---
 
-### 3. Connect your MyAnimeList account
+### 3. Lock edits with a login (optional but recommended)
+
+Anyone can **view** a public Pages site. To allow **changes** only on devices you unlock:
+
+1. Repo → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**
+2. Add:
+   - `VAULT_USERNAME` — your login (e.g. `whoop`)
+   - `VAULT_PASSWORD` — a strong password
+3. Re-run **Sync accounts & GitHub Pages**
+
+The build writes a password **hash** into the site (never the raw password). Log in once on a phone/laptop; that device stays unlocked until you log out.
+
+If these secrets are missing, edits stay open (useful while testing).
+
+### 4. Connect your MyAnimeList account
 
 Pick **one** of these:
 

@@ -11,14 +11,27 @@ import {
   Download,
   ExternalLink,
   Library,
+  Pencil,
   Plus,
   RefreshCw,
   Search,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import { StatisticsDialog } from "@/components/statistics-dialog";
+import { LoginControls } from "@/components/login-dialog";
 import { countActiveByKind } from "@/lib/vault-stats";
+import {
+  clearSession,
+  fetchAuthConfig,
+  loadSession,
+  saveSession,
+  sessionMatchesConfig,
+  type AuthConfig,
+  type AuthSession,
+} from "@/lib/auth";
+import { supportsProgress } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -112,12 +125,19 @@ export function TrackerApp({ view }: { view: AppView }) {
   const [vaultQuery, setVaultQuery] = useState("");
   const [pageSize, setPageSize] = useState<10 | 50 | 100>(10);
   const [page, setPage] = useState(1);
+  const [editingKey, setEditingKey] = useState<string | null>(null);
+  const [authConfig, setAuthConfig] = useState<AuthConfig | null>(null);
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [authReady, setAuthReady] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [reloading, setReloading] = useState(false);
   const [coverNote, setCoverNote] = useState<string | null>(null);
   const [selectedBackupDate, setSelectedBackupDate] = useState<string>("");
   const [backupTick, setBackupTick] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const authLocked = Boolean(authConfig);
+  const canEdit = !authLocked || sessionMatchesConfig(session, authConfig);
 
   const dailyBackups = useMemo(() => {
     if (!hydrated) return [] as DailyBackup[];
@@ -145,6 +165,17 @@ export function TrackerApp({ view }: { view: AppView }) {
   useEffect(() => {
     queueMicrotask(() => {
       void bootstrapLibrary();
+      void (async () => {
+        const config = await fetchAuthConfig();
+        setAuthConfig(config);
+        const stored = loadSession();
+        if (sessionMatchesConfig(stored, config)) {
+          setSession(stored);
+        } else if (stored) {
+          clearSession();
+        }
+        setAuthReady(true);
+      })();
     });
   }, []);
 
@@ -279,16 +310,28 @@ export function TrackerApp({ view }: { view: AppView }) {
   /** Header chips: completed + watching only (not plan/dropped/on-hold). */
   const counts = useMemo(() => countActiveByKind(library), [library]);
 
+  function requireEdit(): boolean {
+    if (canEdit) return true;
+    setSearchError("Log in to make changes on this device.");
+    return false;
+  }
+
   function addToLibrary(result: SearchResult) {
+    if (!requireEdit()) return;
     startTransition(() => {
       setLibrary((prev) => upsertItem(prev, result, "plan"));
     });
   }
 
   function addManualItem(item: LibraryItem) {
+    if (!requireEdit()) return;
     startTransition(() => {
       setLibrary((prev) => [item, ...prev]);
     });
+  }
+
+  function itemKey(item: Pick<LibraryItem, "kind" | "id">) {
+    return `${item.kind}:${item.id}`;
   }
 
   function isTracked(result: SearchResult) {
@@ -313,6 +356,7 @@ export function TrackerApp({ view }: { view: AppView }) {
   }
 
   async function onImportFile(file: File) {
+    if (!requireEdit()) return;
     try {
       const text = await file.text();
       const imported = importLibraryJson(text);
@@ -389,36 +433,9 @@ export function TrackerApp({ view }: { view: AppView }) {
 
       <header className="relative border-b border-[var(--line)]">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-8 sm:px-8 sm:py-10">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-3">
-              <p className="brand-mark animate-rise">Framevault</p>
-              <h1 className="max-w-xl text-balance text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl animate-rise delay-1">
-                {view === "add"
-                  ? "Add titles to your vault."
-                  : "Your lifetime vault."}
-              </h1>
-              <p className="max-w-lg text-[var(--ink-muted)] animate-rise delay-2">
-                {view === "add"
-                  ? "Search catalogs or add manually. Ratings sync from MAL and IMDb — you can also set your own score and tags."
-                  : "Append-only from sync + Track. Sort, filter, rate, and tag. Removing a title on MAL/IMDb does not remove it here."}
-              </p>
-              <p className="text-sm text-[var(--ink-faint)] animate-rise delay-2">
-                Synced account: {syncLabel}
-                {syncMeta.syncedAt
-                  ? ` · last sync ${new Date(syncMeta.syncedAt).toLocaleString()}`
-                  : ""}
-                {` · vault ${hydrated ? library.length : "—"} titles`}
-                {dailyBackups[0]
-                  ? ` · latest daily copy ${dailyBackups[0].date}`
-                  : ""}
-              </p>
-              {coverNote && (
-                <p className="text-sm text-[var(--lamp)] animate-rise delay-2">
-                  {coverNote}
-                </p>
-              )}
-            </div>
-            <div className="flex flex-col items-stretch gap-3 animate-rise delay-2 sm:items-end">
+          <div className="flex flex-col items-center gap-5 animate-rise">
+            <h1 className="videoteka-mark">Відеотека</h1>
+            <div className="flex flex-wrap items-center justify-center gap-2">
               <nav className="site-nav" aria-label="Primary">
                 <Link
                   href="/"
@@ -436,85 +453,118 @@ export function TrackerApp({ view }: { view: AppView }) {
                   {hydrated ? ` · ${library.length}` : ""}
                 </Link>
               </nav>
-              {view === "vault" && (
-                <div className="flex flex-wrap justify-end gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => void reloadSynced()}
-                    disabled={reloading}
-                    className="border-[var(--line)] bg-[var(--surface)]"
+              {authReady && (
+                <LoginControls
+                  config={authConfig}
+                  session={session}
+                  onLogin={(next) => {
+                    saveSession(next);
+                    setSession(next);
+                    setSearchError(null);
+                  }}
+                  onLogout={() => {
+                    clearSession();
+                    setSession(null);
+                    setEditingKey(null);
+                  }}
+                />
+              )}
+            </div>
+            <p className="text-center text-sm text-[var(--ink-faint)]">
+              Synced account: {syncLabel}
+              {syncMeta.syncedAt
+                ? ` · last sync ${new Date(syncMeta.syncedAt).toLocaleString()}`
+                : ""}
+              {` · vault ${hydrated ? library.length : "—"} titles`}
+              {dailyBackups[0]
+                ? ` · latest daily copy ${dailyBackups[0].date}`
+                : ""}
+              {authLocked && !canEdit
+                ? " · view only until you log in"
+                : ""}
+            </p>
+            {coverNote && (
+              <p className="text-center text-sm text-[var(--lamp)]">{coverNote}</p>
+            )}
+            {view === "vault" && (
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void reloadSynced()}
+                  disabled={reloading}
+                  className="border-[var(--line)] bg-[var(--surface)]"
+                >
+                  <RefreshCw
+                    className={`size-4 ${reloading ? "animate-spin" : ""}`}
+                  />
+                  Reload sync
+                </Button>
+                <div className="flex items-center gap-1.5">
+                  <Select
+                    value={selectedBackupDate || undefined}
+                    onValueChange={setSelectedBackupDate}
+                    disabled={!dailyBackups.length}
                   >
-                    <RefreshCw
-                      className={`size-4 ${reloading ? "animate-spin" : ""}`}
-                    />
-                    Reload sync
-                  </Button>
-                  <div className="flex items-center gap-1.5">
-                    <Select
-                      value={selectedBackupDate || undefined}
-                      onValueChange={setSelectedBackupDate}
-                      disabled={!dailyBackups.length}
-                    >
-                      <SelectTrigger
-                        size="sm"
-                        className="min-w-[8.5rem] border-[var(--line)] bg-[var(--surface)]"
-                      >
-                        <CalendarDays className="size-3.5 opacity-70" />
-                        <SelectValue placeholder="Daily copy" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {dailyBackups.map((b) => (
-                          <SelectItem key={b.date} value={b.date}>
-                            {b.date} · {b.count}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Button
-                      variant="outline"
+                    <SelectTrigger
                       size="sm"
-                      onClick={downloadSelectedDaily}
-                      disabled={!selectedBackupDate}
-                      className="border-[var(--line)] bg-[var(--surface)]"
+                      className="min-w-[8.5rem] border-[var(--line)] bg-[var(--surface)]"
                     >
-                      <Download className="size-4" />
-                      Daily copy
-                    </Button>
-                  </div>
+                      <CalendarDays className="size-3.5 opacity-70" />
+                      <SelectValue placeholder="Daily copy" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {dailyBackups.map((b) => (
+                        <SelectItem key={b.date} value={b.date}>
+                          {b.date} · {b.count}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={downloadBackup}
-                    disabled={!library.length}
+                    onClick={downloadSelectedDaily}
+                    disabled={!selectedBackupDate}
                     className="border-[var(--line)] bg-[var(--surface)]"
                   >
                     <Download className="size-4" />
-                    Export
+                    Daily copy
                   </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => fileRef.current?.click()}
-                    className="border-[var(--line)] bg-[var(--surface)]"
-                  >
-                    <Upload className="size-4" />
-                    Import
-                  </Button>
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    accept="application/json,.json"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) void onImportFile(file);
-                      e.target.value = "";
-                    }}
-                  />
                 </div>
-              )}
-            </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={downloadBackup}
+                  disabled={!library.length}
+                  className="border-[var(--line)] bg-[var(--surface)]"
+                >
+                  <Download className="size-4" />
+                  Export
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={!canEdit}
+                  className="border-[var(--line)] bg-[var(--surface)]"
+                >
+                  <Upload className="size-4" />
+                  Import
+                </Button>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="application/json,.json"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) void onImportFile(file);
+                    e.target.value = "";
+                  }}
+                />
+              </div>
+            )}
           </div>
 
           <div className="space-y-2 animate-rise delay-3">
@@ -571,7 +621,7 @@ export function TrackerApp({ view }: { view: AppView }) {
                   to sort, rate, and tag what you already track.
                 </p>
               </div>
-              <ManualAddDialog onAdd={addManualItem} />
+              <ManualAddDialog onAdd={addManualItem} disabled={!canEdit} />
             </div>
 
             <Tabs
@@ -655,7 +705,7 @@ export function TrackerApp({ view }: { view: AppView }) {
                     </div>
                     <Button
                       size="sm"
-                      disabled={tracked || isPending}
+                      disabled={tracked || isPending || !canEdit}
                       onClick={() => addToLibrary(result)}
                       className="shrink-0 bg-[var(--lamp)] text-[var(--lamp-ink)] hover:bg-[var(--lamp-hot)]"
                     >
@@ -842,7 +892,7 @@ export function TrackerApp({ view }: { view: AppView }) {
                 {paged.map((item) => (
                   <li
                     key={`${item.kind}-${item.id}`}
-                    className="media-row library-row"
+                    className={`media-row library-row ${item.status === "completed" ? "row-completed" : ""}`}
                   >
                     <div className="poster-frame">
                       <MediaPoster
@@ -898,62 +948,137 @@ export function TrackerApp({ view }: { view: AppView }) {
                         )}
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <StatusSelect
-                          value={item.status}
-                          onChange={(status) =>
-                            setLibrary((prev) =>
-                              updateStatus(prev, item.id, item.kind, status),
-                            )
-                          }
-                        />
-                        <RatingSelect
-                          value={item.rating}
-                          onChange={(rating) =>
-                            setLibrary((prev) =>
-                              updateRating(prev, item.id, item.kind, rating),
-                            )
-                          }
-                        />
-                        <span className="text-xs text-[var(--ink-faint)]">
-                          {STATUS_LABELS[item.status]}
-                          {item.rating != null ? ` · my ${item.rating}/10` : ""}
-                        </span>
+                        {canEdit ? (
+                          <>
+                            <StatusSelect
+                              value={item.status}
+                              onChange={(status) =>
+                                setLibrary((prev) =>
+                                  updateStatus(
+                                    prev,
+                                    item.id,
+                                    item.kind,
+                                    status,
+                                  ),
+                                )
+                              }
+                            />
+                            <RatingSelect
+                              value={item.rating}
+                              onChange={(rating) =>
+                                setLibrary((prev) =>
+                                  updateRating(
+                                    prev,
+                                    item.id,
+                                    item.kind,
+                                    rating,
+                                  ),
+                                )
+                              }
+                            />
+                          </>
+                        ) : (
+                          <span className="text-xs text-[var(--ink-faint)]">
+                            {STATUS_LABELS[item.status]}
+                            {item.rating != null
+                              ? ` · my ${item.rating}/10`
+                              : ""}
+                          </span>
+                        )}
+                        {canEdit && (
+                          <span className="text-xs text-[var(--ink-faint)]">
+                            {STATUS_LABELS[item.status]}
+                            {item.rating != null
+                              ? ` · my ${item.rating}/10`
+                              : ""}
+                          </span>
+                        )}
                       </div>
                       <TagToggles
                         tags={item.tags}
-                        onToggle={(tag) =>
+                        onToggle={(tag) => {
+                          if (!requireEdit()) return;
                           setLibrary((prev) =>
                             toggleTag(prev, item.id, item.kind, tag),
-                          )
-                        }
+                          );
+                        }}
                       />
                       <ProgressControl
                         item={item}
+                        editing={editingKey === itemKey(item)}
+                        canEdit={canEdit}
                         onChange={(patch) =>
                           setLibrary((prev) =>
                             updateProgress(prev, item.id, item.kind, patch),
                           )
                         }
+                        onSaved={() => setEditingKey(null)}
+                        onComplete={() => {
+                          if (!requireEdit()) return;
+                          setLibrary((prev) =>
+                            updateStatus(
+                              prev,
+                              item.id,
+                              item.kind,
+                              "completed",
+                            ),
+                          );
+                          setEditingKey(null);
+                        }}
                       />
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Remove ${item.title} from vault`}
-                      onClick={() => {
-                        const ok = window.confirm(
-                          `Remove “${item.title}” from your lifetime vault? This does not affect MyAnimeList or IMDb.`,
-                        );
-                        if (ok) {
-                          setLibrary((prev) =>
-                            removeItem(prev, item.id, item.kind),
-                          );
-                        }
-                      }}
-                      className="shrink-0 text-[var(--ink-faint)] hover:text-red-300"
-                    >
-                      <Trash2 className="size-4" />
-                    </Button>
+                    <div className="flex shrink-0 flex-col items-center gap-1">
+                      {canEdit && (
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Remove ${item.title} from vault`}
+                          onClick={() => {
+                            const ok = window.confirm(
+                              `Remove “${item.title}” from your lifetime vault? This does not affect MyAnimeList or IMDb.`,
+                            );
+                            if (ok) {
+                              setLibrary((prev) =>
+                                removeItem(prev, item.id, item.kind),
+                              );
+                            }
+                          }}
+                          className="text-[var(--ink-faint)] hover:text-red-300"
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      )}
+                      {canEdit && supportsProgress(item.kind) && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 px-2 text-xs text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                          onClick={() => {
+                            const key = itemKey(item);
+                            setEditingKey((cur) =>
+                              cur === key ? null : key,
+                            );
+                          }}
+                          aria-label={
+                            editingKey === itemKey(item)
+                              ? `Cancel editing ${item.title}`
+                              : `Edit progress for ${item.title}`
+                          }
+                        >
+                          {editingKey === itemKey(item) ? (
+                            <>
+                              <X className="size-3.5" />
+                              Cancel
+                            </>
+                          ) : (
+                            <>
+                              <Pencil className="size-3.5" />
+                              Edit
+                            </>
+                          )}
+                        </Button>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>

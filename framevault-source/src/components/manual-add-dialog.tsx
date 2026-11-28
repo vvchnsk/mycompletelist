@@ -33,8 +33,10 @@ import {
 
 export function ManualAddDialog({
   onAdd,
+  disabled = false,
 }: {
   onAdd: (item: LibraryItem) => void;
+  disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
@@ -150,6 +152,7 @@ export function ManualAddDialog({
       <DialogTrigger asChild>
         <Button
           size="sm"
+          disabled={disabled}
           className="bg-[var(--lamp)] text-[var(--lamp-ink)] hover:bg-[var(--lamp-hot)]"
         >
           <Plus className="size-4" />

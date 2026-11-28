@@ -138,6 +138,29 @@
   color: transparent;
 }
 
+.videoteka-mark {
+  font-family: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(2.8rem, 9vw, 5.2rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-align: center;
+  background: linear-gradient(120deg, #f4f7f5 15%, var(--vault-amber) 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.row-completed {
+  border-color: color-mix(in oklab, #7dcf9a 45%, var(--vault-line));
+  background: color-mix(in oklab, #1f4a36 55%, var(--vault-surface));
+}
+
+.row-completed:hover {
+  border-color: color-mix(in oklab, #9ae0b2 50%, var(--vault-line));
+  background: color-mix(in oklab, #24553e 60%, var(--vault-raised));
+}
+
 .ambient {
   position: absolute;
   border-radius: 9999px;
