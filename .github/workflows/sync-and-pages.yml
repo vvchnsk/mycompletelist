@@ -27,6 +27,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
       - uses: actions/setup-node@v4
         with:
@@ -45,15 +47,16 @@ jobs:
 
       - name: Commit synced library + daily backup (best effort)
         working-directory: .
+        continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add framevault-source/public/data/library.json framevault-source/data/backups framevault-source/public/data/backups
+          git add framevault-source/public/data/library.json framevault-source/data/backups framevault-source/public/data/backups || true
           if git diff --staged --quiet; then
             echo "No library/backup changes"
           else
             git commit -m "chore: sync library and save daily backup"
-            git push
+            git push origin HEAD:${{ github.ref_name }}
           fi
 
       - name: Build static site for GitHub Pages
