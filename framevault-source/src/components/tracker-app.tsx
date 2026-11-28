@@ -6,6 +6,8 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   ArrowUpDown,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   Download,
   ExternalLink,
   Library,
@@ -15,6 +17,8 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import { StatisticsDialog } from "@/components/statistics-dialog";
+import { countActiveByKind } from "@/lib/vault-stats";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -105,6 +109,9 @@ export function TrackerApp({ view }: { view: AppView }) {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [tagFilter, setTagFilter] = useState<TagFilter>("all");
   const [sortKey, setSortKey] = useState<SortKey>("updated");
+  const [vaultQuery, setVaultQuery] = useState("");
+  const [pageSize, setPageSize] = useState<10 | 50 | 100>(10);
+  const [page, setPage] = useState(1);
   const [isPending, startTransition] = useTransition();
   const [reloading, setReloading] = useState(false);
   const [coverNote, setCoverNote] = useState<string | null>(null);
@@ -233,26 +240,44 @@ export function TrackerApp({ view }: { view: AppView }) {
   }, [query, searchKind, view]);
 
   const filtered = useMemo(() => {
+    const q = vaultQuery.trim().toLowerCase();
     const list = library.filter((item) => {
       if (kindFilter !== "all" && item.kind !== kindFilter) return false;
       if (statusFilter !== "all" && item.status !== statusFilter) return false;
       if (tagFilter !== "all" && !(item.tags ?? []).includes(tagFilter)) {
         return false;
       }
+      if (q) {
+        const hay = [
+          item.title,
+          item.subtitle,
+          item.year,
+          item.account,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       return true;
     });
     return sortLibrary(list, sortKey);
-  }, [library, kindFilter, statusFilter, tagFilter, sortKey]);
+  }, [library, kindFilter, statusFilter, tagFilter, sortKey, vaultQuery]);
 
-  const counts = useMemo(() => {
-    return {
-      all: library.length,
-      film: library.filter((i) => i.kind === "film").length,
-      series: library.filter((i) => i.kind === "series").length,
-      anime: library.filter((i) => i.kind === "anime").length,
-      manga: library.filter((i) => i.kind === "manga").length,
-    };
-  }, [library]);
+  // Reset to first page when filters / page size change.
+  useEffect(() => {
+    setPage(1);
+  }, [kindFilter, statusFilter, tagFilter, sortKey, vaultQuery, pageSize]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paged = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return filtered.slice(start, start + pageSize);
+  }, [filtered, safePage, pageSize]);
+
+  /** Header chips: completed + watching only (not plan/dropped/on-hold). */
+  const counts = useMemo(() => countActiveByKind(library), [library]);
 
   function addToLibrary(result: SearchResult) {
     startTransition(() => {
@@ -322,8 +347,18 @@ export function TrackerApp({ view }: { view: AppView }) {
     : "No MAL username set yet";
 
   const stats = [
-    { label: "Tracked", value: counts.all, href: "/vault/", kind: "all" as const },
-    { label: "Films", value: counts.film, href: "/vault/?kind=film", kind: "film" as const },
+    {
+      label: "Active",
+      value: counts.all,
+      href: "/vault/",
+      kind: "all" as const,
+    },
+    {
+      label: "Films",
+      value: counts.film,
+      href: "/vault/?kind=film",
+      kind: "film" as const,
+    },
     {
       label: "Series",
       value: counts.series,
@@ -482,27 +517,33 @@ export function TrackerApp({ view }: { view: AppView }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5 animate-rise delay-3">
-            {stats.map((stat) => {
-              const active =
-                view === "vault" &&
-                ((stat.kind === "all" && kindFilter === "all") ||
-                  kindFilter === stat.kind);
-              return (
-                <Link
-                  key={stat.label}
-                  href={stat.href}
-                  className={`stat-chip ${active ? "stat-chip-active" : ""}`}
-                >
-                  <span className="text-xs uppercase tracking-[0.14em] text-[var(--ink-faint)]">
-                    {stat.label}
-                  </span>
-                  <span className="font-heading text-2xl text-[var(--ink)]">
-                    {hydrated ? stat.value : "—"}
-                  </span>
-                </Link>
-              );
-            })}
+          <div className="space-y-2 animate-rise delay-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+              {stats.map((stat) => {
+                const active =
+                  view === "vault" &&
+                  ((stat.kind === "all" && kindFilter === "all") ||
+                    kindFilter === stat.kind);
+                return (
+                  <Link
+                    key={stat.label}
+                    href={stat.href}
+                    className={`stat-chip ${active ? "stat-chip-active" : ""}`}
+                  >
+                    <span className="text-xs uppercase tracking-[0.14em] text-[var(--ink-faint)]">
+                      {stat.label}
+                    </span>
+                    <span className="font-heading text-2xl text-[var(--ink)]">
+                      {hydrated ? stat.value : "—"}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+            <p className="text-xs text-[var(--ink-faint)]">
+              Chip counts = completed + watching/reading
+              {hydrated ? ` · vault holds ${library.length} titles total` : ""}
+            </p>
           </div>
         </div>
       </header>
@@ -647,11 +688,12 @@ export function TrackerApp({ view }: { view: AppView }) {
                   Lifetime vault
                 </h2>
                 <p className="text-sm text-[var(--ink-muted)]">
-                  Your MAL/IMDb scores import on sync. Change any rating below —
-                  your edit stays in the vault. Tags: only me · with Liubov.
+                  Search by name within a category. Header counts are
+                  completed + watching only. Tags: only me · with Liubov.
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <StatisticsDialog library={library} />
                 <ArrowUpDown className="size-4 text-[var(--ink-faint)]" />
                 <Select
                   value={sortKey}
@@ -672,6 +714,21 @@ export function TrackerApp({ view }: { view: AppView }) {
                   </SelectContent>
                 </Select>
               </div>
+            </div>
+
+            <div className="relative max-w-xl">
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--ink-faint)]" />
+              <Input
+                value={vaultQuery}
+                onChange={(e) => setVaultQuery(e.target.value)}
+                placeholder={
+                  kindFilter === "all"
+                    ? "Search vault by title…"
+                    : `Search ${KIND_LABELS[kindFilter].toLowerCase()} by title…`
+                }
+                className="h-11 border-[var(--line)] bg-[var(--surface)] pl-10"
+                aria-label="Search added titles by name"
+              />
             </div>
 
             <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
@@ -708,6 +765,21 @@ export function TrackerApp({ view }: { view: AppView }) {
                   <TabsTrigger value="with_liubov">with Liubov</TabsTrigger>
                 </TabsList>
               </Tabs>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-[var(--ink-faint)]">Show</span>
+                <Tabs
+                  value={String(pageSize)}
+                  onValueChange={(v) =>
+                    setPageSize(Number(v) as 10 | 50 | 100)
+                  }
+                >
+                  <TabsList className="bg-[var(--surface)] border border-[var(--line)]">
+                    <TabsTrigger value="10">10</TabsTrigger>
+                    <TabsTrigger value="50">50</TabsTrigger>
+                    <TabsTrigger value="100">100</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+              </div>
             </div>
 
             {!hydrated ? (
@@ -718,7 +790,7 @@ export function TrackerApp({ view }: { view: AppView }) {
                   Nothing matches these filters
                 </p>
                 <p className="mt-1 max-w-sm text-sm text-[var(--ink-muted)]">
-                  Try another kind/tag, or{" "}
+                  Try another name, kind, or tag — or{" "}
                   <Link href="/" className="text-[var(--lamp)] hover:underline">
                     add a title
                   </Link>
@@ -726,8 +798,47 @@ export function TrackerApp({ view }: { view: AppView }) {
                 </p>
               </div>
             ) : (
+              <>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--ink-muted)]">
+                <p>
+                  Showing {(safePage - 1) * pageSize + 1}–
+                  {Math.min(safePage * pageSize, filtered.length)} of{" "}
+                  {filtered.length}
+                </p>
+                {totalPages > 1 && (
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={safePage <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      className="border-[var(--line)] bg-[var(--surface)]"
+                      aria-label="Previous page"
+                    >
+                      <ChevronLeft className="size-4" />
+                      Prev
+                    </Button>
+                    <span className="min-w-[4.5rem] text-center text-xs text-[var(--ink-faint)]">
+                      {safePage} / {totalPages}
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={safePage >= totalPages}
+                      onClick={() =>
+                        setPage((p) => Math.min(totalPages, p + 1))
+                      }
+                      className="border-[var(--line)] bg-[var(--surface)]"
+                      aria-label="Next page"
+                    >
+                      Next
+                      <ChevronRight className="size-4" />
+                    </Button>
+                  </div>
+                )}
+              </div>
               <ul className="space-y-2">
-                {filtered.map((item) => (
+                {paged.map((item) => (
                   <li
                     key={`${item.kind}-${item.id}`}
                     className="media-row library-row"
@@ -843,6 +954,34 @@ export function TrackerApp({ view }: { view: AppView }) {
                   </li>
                 ))}
               </ul>
+              {totalPages > 1 && (
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={safePage <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="border-[var(--line)] bg-[var(--surface)]"
+                  >
+                    <ChevronLeft className="size-4" />
+                    Prev
+                  </Button>
+                  <span className="min-w-[4.5rem] text-center text-xs text-[var(--ink-faint)]">
+                    {safePage} / {totalPages}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="border-[var(--line)] bg-[var(--surface)]"
+                  >
+                    Next
+                    <ChevronRight className="size-4" />
+                  </Button>
+                </div>
+              )}
+              </>
             )}
           </section>
         )}
