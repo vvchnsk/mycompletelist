@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Film, BookOpen, Clapperboard, Tv } from "lucide-react";
 import type { MediaKind } from "@/lib/types";
 
@@ -24,6 +24,10 @@ export function MediaPoster({
 }) {
   const Icon = ICONS[kind];
   const [broken, setBroken] = useState(false);
+
+  useEffect(() => {
+    setBroken(false);
+  }, [image]);
 
   if (image && !broken) {
     return (
