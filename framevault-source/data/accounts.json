@@ -1,0 +1,5 @@
+{
+  "malUsername": "",
+  "imdbCsv": "data/imdb/ratings.csv",
+  "notes": "Set malUsername to your MyAnimeList username (list must be public, or provide MAL_CLIENT_ID in GitHub secrets). Export IMDb ratings/watchlist CSV from imdb.com and save it as data/imdb/ratings.csv."
+}

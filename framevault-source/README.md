@@ -1,0 +1,202 @@
+# Framevault
+
+Personal shelf for **your** IMDb films and **your** MyAnimeList anime/manga.  
+Runs **on GitHub only**: Actions syncs your accounts → Pages hosts the site.
+
+---
+
+## Step-by-step setup (from scratch)
+
+### 0. What you need
+
+- A GitHub account
+- A MyAnimeList account (list should be **public**, or use a MAL API client id)
+- An IMDb account (only if you want films from your ratings/watchlist)
+- About 15 minutes
+
+---
+
+### 1. Put this project on GitHub
+
+1. In Cursor, create a GitHub repo for this project (use **Create repo** if you don’t have one yet).
+2. Confirm the code is on the `main` branch and pushed.
+3. Open the repo on github.com.
+
+---
+
+### 2. Turn on GitHub Pages
+
+1. Repo → **Settings** → **Pages**
+2. Under **Build and deployment** → **Source**, choose **GitHub Actions**
+3. Save (you don’t pick a branch — Actions will deploy)
+
+---
+
+### 3. Connect your MyAnimeList account
+
+Pick **one** of these:
+
+#### Option A — recommended (official MAL API)
+
+1. Open [myanimelist.net/apiconfig](https://myanimelist.net/apiconfig) while logged in.
+2. Create an API client → copy the **Client ID**.
+3. In your GitHub repo → **Settings** → **Secrets and variables** → **Actions**:
+   - **Secrets** → **New repository secret**
+     - Name: `MAL_CLIENT_ID`
+     - Value: your Client ID
+   - **Variables** → **New repository variable**
+     - Name: `MAL_USERNAME`
+     - Value: your MAL username (example: `yourname`)
+
+#### Option B — username only (no client id)
+
+1. Make sure your MAL anime/manga lists are **public**.
+2. Set repo variable `MAL_USERNAME` as above  
+   **or** edit `data/accounts.json` and set:
+
+```json
+{
+  "malUsername": "yourname",
+  "imdbCsv": "data/imdb/ratings.csv"
+}
+```
+
+3. Commit and push if you edited the file.
+
+---
+
+### 4. Connect your IMDb list (CSV export)
+
+IMDb has **no** official API for your personal list. You export once (and re-export when you want updates).
+
+1. Sign in at [imdb.com](https://www.imdb.com).
+2. Open your **Ratings** (or Watchlist) page.
+3. Use IMDb’s **Export** / download CSV.
+4. Rename the file to `ratings.csv`.
+5. Put it in this repo at:
+
+```text
+data/imdb/ratings.csv
+```
+
+6. Commit and push:
+
+```bash
+git add data/imdb/ratings.csv
+git commit -m "Add my IMDb ratings export"
+git push
+```
+
+(A sample file lives at `data/imdb/ratings.sample.csv` if you want to see the expected shape.)
+
+---
+
+### 5. Run the sync + deploy workflow
+
+1. Repo → **Actions**
+2. Open **Sync accounts & GitHub Pages**
+3. Click **Run workflow** → **Run workflow**
+4. Wait until it finishes green.
+
+What it does:
+
+- Pulls **your** MAL username’s anime + manga
+- Imports **your** `data/imdb/ratings.csv` films
+- Writes `public/data/library.json`
+- Builds the static site and publishes to GitHub Pages
+
+It also runs on a daily schedule, and when you push changes under `data/`.
+
+---
+
+### 6. Open your live site
+
+After the first successful deploy:
+
+```text
+https://<your-github-username>.github.io/<your-repo-name>/
+```
+
+Example: user `alex`, repo `framevault` → `https://alex.github.io/framevault/`
+
+On the site you should see:
+
+- Your synced titles in **Your library**
+- Account line like `Synced account: MAL @yourname`
+- **Reload sync** after a new Action run
+
+---
+
+### 7. Keep it updated
+
+| Change | What to do |
+| --- | --- |
+| New anime/manga on MAL | Wait for daily sync, or **Actions → Run workflow** |
+| New IMDb ratings | Re-export CSV → replace `data/imdb/ratings.csv` → push (or run workflow) |
+| Switch MAL user | Change `MAL_USERNAME` (or `data/accounts.json`) → run workflow |
+
+Local edits in the browser (status/rating/episode progress) stay on that device until you Export JSON; they merge with the next sync.
+
+**Manual add:** use **Add manually** for anything not on your synced MAL/IMDb lists (including TV series).  
+**Progress:** TV series, anime, and manga show a MAL-style bar and `7/31` counters (episodes or chapters). Synced MAL progress is imported when available; you can edit it anytime. IMDb CSV rows typed as TV series import as **TV series** with episode tracking.
+
+### 8. Lifetime vault (not a 90-day window)
+
+Framevault is an **append-only lifetime vault**:
+
+- Once a title is imported or Tracked, it **stays forever**
+- If you delete it on MyAnimeList or drop it from an IMDb CSV, the next sync **keeps it** in your vault and marks it “Kept after source delete”
+- **Completed** is never downgraded by sync
+- Only the trash button (with confirm) removes a title from *your* vault
+
+Daily copies are dated archives of that vault — they are **not** an expiry policy:
+
+| Where | What |
+| --- | --- |
+| **Vault (`library.json` + browser)** | Permanent list of every title ever imported/added |
+| **Daily copies** | Once-per-day snapshot you can download; GitHub keeps `data/backups/library-YYYY-MM-DD.json` with no auto-delete |
+
+---
+
+## Optional: try it on your computer first
+
+```bash
+npm install
+
+# optional: copy env and fill MAL / OMDb values
+cp .env.example .env.local
+
+# put your CSV at data/imdb/ratings.csv, set MAL_USERNAME
+npm run sync
+npm run dev
+```
+
+Open [http://localhost:3847](http://localhost:3847).
+
+---
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| Pages 404 | Wait for the workflow; confirm **Settings → Pages → Source = GitHub Actions** |
+| MAL list empty | Username typo; list not public; or missing/invalid `MAL_CLIENT_ID` |
+| No films | Missing `data/imdb/ratings.csv`, or CSV columns don’t include `Const` + `Title` |
+| Workflow can’t push | Ensure default `GITHUB_TOKEN` can write (repo Settings → Actions → General → Workflow permissions → Read and write) |
+| Wrong site path | Project sites use `/<repo-name>/` in the URL — open that exact path |
+
+---
+
+## Privacy
+
+- Only the MAL user **you** configure and the IMDb CSV **you** commit are synced.
+- On a **public** repo + public Pages, `library.json` is visible to anyone. Use a private repo if that matters (Pages for private repos needs a paid GitHub plan).
+
+## Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Local app (with API search) |
+| `npm run sync` | Build `public/data/library.json` from your accounts |
+| `npm run build:pages` | Static export (what Actions deploys) |
+| `npm run lint` | ESLint |

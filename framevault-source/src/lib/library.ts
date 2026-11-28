@@ -1,0 +1,203 @@
+import type { LibraryItem, SearchResult, WatchStatus } from "./types";
+import { supportsProgress } from "./types";
+
+const STORAGE_KEY = "framevault-library-v1";
+
+export function loadLibrary(): LibraryItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as LibraryItem[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveLibrary(items: LibraryItem[]): void {
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+}
+
+export function upsertItem(
+  items: LibraryItem[],
+  result: SearchResult,
+  status: WatchStatus = "plan",
+): LibraryItem[] {
+  const now = new Date().toISOString();
+  const existing = items.find((i) => i.id === result.id && i.kind === result.kind);
+  if (existing) {
+    return items.map((i) =>
+      i.id === result.id && i.kind === result.kind
+        ? {
+            ...i,
+            ...result,
+            status,
+            source: i.source ?? "local",
+            progressCurrent: i.progressCurrent,
+            progressTotal: result.progressTotal || i.progressTotal,
+            progressUnit: supportsProgress(i.kind)
+              ? result.progressUnit ||
+                i.progressUnit ||
+                (i.kind === "manga" ? "chapters" : "episodes")
+              : undefined,
+            updatedAt: now,
+          }
+        : i,
+    );
+  }
+  return [
+    {
+      ...result,
+      status,
+      source: "local",
+      progressCurrent: supportsProgress(result.kind) ? 0 : undefined,
+      progressTotal: supportsProgress(result.kind)
+        ? result.progressTotal
+        : undefined,
+      progressUnit: supportsProgress(result.kind)
+        ? result.progressUnit ||
+          (result.kind === "manga" ? "chapters" : "episodes")
+        : undefined,
+      addedAt: now,
+      updatedAt: now,
+    },
+    ...items,
+  ];
+}
+
+export function updateStatus(
+  items: LibraryItem[],
+  id: string,
+  kind: LibraryItem["kind"],
+  status: WatchStatus,
+): LibraryItem[] {
+  const now = new Date().toISOString();
+  return items.map((i) =>
+    i.id === id && i.kind === kind ? { ...i, status, updatedAt: now } : i,
+  );
+}
+
+export function updateRating(
+  items: LibraryItem[],
+  id: string,
+  kind: LibraryItem["kind"],
+  rating: number | undefined,
+): LibraryItem[] {
+  const now = new Date().toISOString();
+  return items.map((i) =>
+    i.id === id && i.kind === kind ? { ...i, rating, updatedAt: now } : i,
+  );
+}
+
+export function updateProgress(
+  items: LibraryItem[],
+  id: string,
+  kind: LibraryItem["kind"],
+  patch: {
+    progressCurrent?: number;
+    progressTotal?: number;
+  },
+): LibraryItem[] {
+  const now = new Date().toISOString();
+  return items.map((i) => {
+    if (!(i.id === id && i.kind === kind)) return i;
+    const total =
+      patch.progressTotal !== undefined
+        ? patch.progressTotal > 0
+          ? Math.floor(patch.progressTotal)
+          : undefined
+        : i.progressTotal;
+    let current =
+      patch.progressCurrent !== undefined
+        ? Math.max(0, Math.floor(patch.progressCurrent))
+        : (i.progressCurrent ?? 0);
+    if (total != null && total > 0) current = Math.min(current, total);
+    const status =
+      total != null && total > 0 && current >= total
+        ? ("completed" as const)
+        : i.status === "completed" && current < (total ?? Infinity)
+          ? i.status
+          : current > 0 && i.status === "plan"
+            ? ("watching" as const)
+            : i.status;
+    return {
+      ...i,
+      progressCurrent: current,
+      progressTotal: total,
+      progressUnit:
+        i.progressUnit ?? (i.kind === "manga" ? "chapters" : "episodes"),
+      status,
+      updatedAt: now,
+    };
+  });
+}
+
+export function createManualItem(input: {
+  title: string;
+  kind: LibraryItem["kind"];
+  progressTotal?: number;
+  progressCurrent?: number;
+  status?: WatchStatus;
+  id?: string;
+  image?: string;
+  year?: string;
+  url?: string;
+  score?: number;
+  subtitle?: string;
+}): LibraryItem {
+  const now = new Date().toISOString();
+  const id =
+    input.id?.trim() ||
+    `manual-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const withProgress = supportsProgress(input.kind);
+  const unit = input.kind === "manga" ? "chapters" : "episodes";
+  const total =
+    withProgress && input.progressTotal != null && input.progressTotal > 0
+      ? Math.floor(input.progressTotal)
+      : undefined;
+  let current =
+    withProgress && input.progressCurrent != null
+      ? Math.max(0, Math.floor(input.progressCurrent))
+      : withProgress
+        ? 0
+        : undefined;
+  if (total != null && current != null) current = Math.min(current, total);
+  return {
+    id,
+    kind: input.kind,
+    title: input.title.trim(),
+    year: input.year,
+    image: input.image,
+    url: input.url,
+    score: input.score,
+    subtitle: input.subtitle,
+    status:
+      input.status ??
+      (withProgress && (current ?? 0) > 0 ? "watching" : "plan"),
+    source: "local",
+    progressCurrent: withProgress ? current : undefined,
+    progressTotal: withProgress ? total : undefined,
+    progressUnit: withProgress ? unit : undefined,
+    addedAt: now,
+    updatedAt: now,
+  };
+}
+
+export function removeItem(
+  items: LibraryItem[],
+  id: string,
+  kind: LibraryItem["kind"],
+): LibraryItem[] {
+  return items.filter((i) => !(i.id === id && i.kind === kind));
+}
+
+export function exportLibraryJson(items: LibraryItem[]): string {
+  return JSON.stringify(items, null, 2);
+}
+
+export function importLibraryJson(raw: string): LibraryItem[] {
+  const parsed = JSON.parse(raw) as LibraryItem[];
+  if (!Array.isArray(parsed)) throw new Error("Invalid library file");
+  return parsed;
+}

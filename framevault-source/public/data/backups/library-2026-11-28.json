@@ -1,0 +1,40 @@
+{
+  "syncedAt": "2026-11-28T10:58:58.271Z",
+  "accounts": {
+    "malUsername": null,
+    "imdbCsv": "data/imdb/ratings.csv"
+  },
+  "count": 2,
+  "items": [
+    {
+      "id": "tt1375666",
+      "kind": "film",
+      "title": "Inception",
+      "year": "2010",
+      "score": 8.8,
+      "subtitle": "Action, Adventure, Sci-Fi",
+      "url": "https://www.imdb.com/title/tt1375666/",
+      "status": "completed",
+      "rating": 9,
+      "source": "demo",
+      "account": "sample",
+      "addedAt": "2026-11-28T10:58:58.266Z",
+      "updatedAt": "2026-11-28T10:58:58.266Z"
+    },
+    {
+      "id": "52991",
+      "kind": "anime",
+      "title": "Frieren: Beyond Journey's End",
+      "year": "2023",
+      "score": 9.3,
+      "subtitle": "TV",
+      "url": "https://myanimelist.net/anime/52991",
+      "status": "watching",
+      "rating": 10,
+      "source": "demo",
+      "account": "sample",
+      "addedAt": "2026-11-28T10:58:58.266Z",
+      "updatedAt": "2026-11-28T10:58:58.266Z"
+    }
+  ]
+}

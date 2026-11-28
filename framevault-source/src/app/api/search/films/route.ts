@@ -1,0 +1,109 @@
+import { NextResponse } from "next/server";
+import { searchMockFilms } from "@/lib/mock-films";
+import type { SearchResult } from "@/lib/types";
+
+
+interface OmdbSearchHit {
+  Title: string;
+  Year: string;
+  imdbID: string;
+  Type: string;
+  Poster: string;
+}
+
+interface OmdbDetail {
+  imdbRating?: string;
+  Genre?: string;
+}
+
+async function searchOmdb(query: string, apiKey: string): Promise<SearchResult[]> {
+  const searchUrl = `https://www.omdbapi.com/?apikey=${apiKey}&type=movie&s=${encodeURIComponent(query)}`;
+  const res = await fetch(searchUrl, { next: { revalidate: 3600 } });
+  if (!res.ok) throw new Error(`OMDb search failed (${res.status})`);
+  const data = (await res.json()) as {
+    Response?: string;
+    Search?: OmdbSearchHit[];
+    Error?: string;
+  };
+
+  if (data.Response === "False" || !data.Search?.length) {
+    return [];
+  }
+
+  const top = data.Search.slice(0, 10);
+  const detailed = await Promise.all(
+    top.map(async (hit) => {
+      let score: number | undefined;
+      let subtitle = hit.Type;
+      try {
+        const detailRes = await fetch(
+          `https://www.omdbapi.com/?apikey=${apiKey}&i=${hit.imdbID}`,
+          { next: { revalidate: 86400 } },
+        );
+        if (detailRes.ok) {
+          const detail = (await detailRes.json()) as OmdbDetail;
+          const rating = Number.parseFloat(detail.imdbRating ?? "");
+          if (!Number.isNaN(rating)) score = rating;
+          if (detail.Genre) subtitle = detail.Genre;
+        }
+      } catch {
+        // keep basic fields
+      }
+
+      return {
+        id: hit.imdbID,
+        kind: "film" as const,
+        title: hit.Title,
+        year: hit.Year,
+        image: hit.Poster && hit.Poster !== "N/A" ? hit.Poster : undefined,
+        score,
+        subtitle,
+        url: `https://www.imdb.com/title/${hit.imdbID}/`,
+      };
+    }),
+  );
+
+  return detailed;
+}
+
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const q = (searchParams.get("q") ?? "").trim();
+
+  if (!q) {
+    return NextResponse.json({
+      results: searchMockFilms(""),
+      source: "demo",
+      message: "Showing demo films. Type to search.",
+    });
+  }
+
+  const apiKey = process.env.OMDB_API_KEY;
+  if (!apiKey) {
+    return NextResponse.json({
+      results: searchMockFilms(q),
+      source: "demo",
+      message:
+        "Using built-in demo catalog. Add OMDB_API_KEY for live IMDb search via OMDb.",
+    });
+  }
+
+  try {
+    const results = await searchOmdb(q, apiKey);
+    if (!results.length) {
+      return NextResponse.json({
+        results: searchMockFilms(q),
+        source: "demo",
+        message: "No OMDb matches — showing demo catalog hits instead.",
+      });
+    }
+    return NextResponse.json({ results, source: "omdb" });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "OMDb request failed";
+    return NextResponse.json({
+      results: searchMockFilms(q),
+      source: "demo",
+      message: `${message}. Fell back to demo catalog.`,
+    });
+  }
+}

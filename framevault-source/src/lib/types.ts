@@ -1,0 +1,72 @@
+export type MediaKind = "film" | "series" | "anime" | "manga";
+
+/** Episode/chapter progress (MAL-style 7/31) — not used for movies. */
+export function supportsProgress(kind: MediaKind): boolean {
+  return kind === "series" || kind === "anime" || kind === "manga";
+}
+
+export type WatchStatus =
+  | "plan"
+  | "watching"
+  | "completed"
+  | "dropped"
+  | "on_hold";
+
+export type ProgressUnit = "episodes" | "chapters";
+
+export interface SearchResult {
+  id: string;
+  kind: MediaKind;
+  title: string;
+  year?: string;
+  image?: string;
+  score?: number;
+  url?: string;
+  subtitle?: string;
+  /** Known total episodes/chapters from search/sync when available. */
+  progressTotal?: number;
+  progressUnit?: ProgressUnit;
+}
+
+export type ItemSource = "mal" | "imdb" | "local" | "demo" | "search";
+
+export interface LibraryItem extends SearchResult {
+  status: WatchStatus;
+  rating?: number;
+  notes?: string;
+  source?: ItemSource;
+  account?: string;
+  /** Episodes or chapters watched (MAL-style 7/31). */
+  progressCurrent?: number;
+  progressTotal?: number;
+  progressUnit?: ProgressUnit;
+  /** Still in the vault after it disappeared from MAL/IMDb sync. */
+  removedFromSource?: boolean;
+  addedAt: string;
+  updatedAt: string;
+}
+
+export interface SyncedLibraryFile {
+  syncedAt: string;
+  accounts: {
+    malUsername: string | null;
+    imdbCsv: string;
+  };
+  count: number;
+  items: LibraryItem[];
+}
+
+export const STATUS_LABELS: Record<WatchStatus, string> = {
+  plan: "Plan to watch",
+  watching: "Watching",
+  completed: "Completed",
+  dropped: "Dropped",
+  on_hold: "On hold",
+};
+
+export const KIND_LABELS: Record<MediaKind, string> = {
+  film: "Film",
+  series: "TV series",
+  anime: "Anime",
+  manga: "Manga",
+};
