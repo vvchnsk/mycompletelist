@@ -1,0 +1,77 @@
+name: Sync accounts & GitHub Pages
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "data/**"
+      - "src/**"
+      - "public/**"
+      - "scripts/sync-accounts.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - "next.config.ts"
+      - ".github/workflows/sync-and-pages.yml"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  sync-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Sync MAL + IMDb into public/data/library.json
+        env:
+          MAL_USERNAME: ${{ vars.MAL_USERNAME }}
+          MAL_CLIENT_ID: ${{ secrets.MAL_CLIENT_ID }}
+        run: node scripts/sync-accounts.mjs
+
+      - name: Commit synced library + daily backup (best effort)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/library.json data/backups public/data/backups
+          if git diff --staged --quiet; then
+            echo "No library/backup changes"
+          else
+            git commit -m "chore: sync library and save daily backup"
+            git push
+          fi
+
+      - name: Build static site for GitHub Pages
+        env:
+          GITHUB_PAGES: "true"
+          BASE_PATH: /${{ github.event.repository.name }}
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+        run: npm run build:pages
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
