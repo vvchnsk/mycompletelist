@@ -131,6 +131,7 @@ export function TrackerApp({ view }: { view: AppView }) {
   const [authReady, setAuthReady] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [reloading, setReloading] = useState(false);
+  const [syncNote, setSyncNote] = useState<string | null>(null);
   const [coverNote, setCoverNote] = useState<string | null>(null);
   const [selectedBackupDate, setSelectedBackupDate] = useState<string>("");
   const [backupTick, setBackupTick] = useState(0);
@@ -368,19 +369,34 @@ export function TrackerApp({ view }: { view: AppView }) {
 
   async function reloadSynced() {
     setReloading(true);
+    setSyncNote(null);
     try {
+      const before = library.length;
       const synced = await fetchSyncedLibrary();
       if (!synced) {
+        setSyncNote("Could not load library.json from GitHub Pages.");
         setSearchError("No synced library.json found yet.");
         return;
       }
-      setLibrary((prev) => mergeLibraries(synced.items, prev));
+      const merged = mergeLibraries(synced.items, library);
+      setLibrary(merged);
       setSyncMeta({
         syncedAt: synced.syncedAt,
         malUsername: synced.accounts?.malUsername,
         count: synced.count,
       });
       setSearchError(null);
+      const when = synced.syncedAt
+        ? new Date(synced.syncedAt).toLocaleString()
+        : "unknown time";
+      const delta = merged.length - before;
+      const deltaText =
+        delta > 0 ? ` · +${delta} new in vault` : delta < 0 ? ` · ${delta}` : "";
+      setSyncNote(
+        `Reloaded ${synced.count} synced titles (GitHub sync ${when})${deltaText}. Reload only loads the last Actions sync — it does not pull MAL live.`,
+      );
+    } catch {
+      setSyncNote("Reload failed — check your connection and try again.");
     } finally {
       setReloading(false);
     }
@@ -488,6 +504,11 @@ export function TrackerApp({ view }: { view: AppView }) {
             {coverNote && (
               <p className="text-center text-sm text-[var(--lamp)]">{coverNote}</p>
             )}
+            {syncNote && (
+              <p className="max-w-2xl text-center text-sm text-[var(--lamp)]" role="status">
+                {syncNote}
+              </p>
+            )}
             {view === "vault" && (
               <div className="flex flex-wrap justify-center gap-2">
                 <Button
@@ -500,7 +521,7 @@ export function TrackerApp({ view }: { view: AppView }) {
                   <RefreshCw
                     className={`size-4 ${reloading ? "animate-spin" : ""}`}
                   />
-                  Reload sync
+                  {reloading ? "Reloading…" : "Reload sync"}
                 </Button>
                 <div className="flex items-center gap-1.5">
                   <Select

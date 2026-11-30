@@ -9,8 +9,11 @@ export function assetPath(path: string): string {
 
 export async function fetchSyncedLibrary(): Promise<SyncedLibraryFile | null> {
   try {
-    const res = await fetch(assetPath("/data/library.json"), {
+    // Bust GitHub Pages / CDN cache (library.json is often cached ~10 minutes).
+    const url = `${assetPath("/data/library.json")}?t=${Date.now()}`;
+    const res = await fetch(url, {
       cache: "no-store",
+      headers: { Pragma: "no-cache", "Cache-Control": "no-cache" },
     });
     if (!res.ok) return null;
     return (await res.json()) as SyncedLibraryFile;

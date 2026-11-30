@@ -3,7 +3,9 @@ name: Sync accounts & GitHub Pages
 on:
   workflow_dispatch:
   schedule:
+    # ~08:00 and ~20:00 Europe/Kyiv (UTC+2 winter); GitHub cron can lag by minutes–hours.
     - cron: "0 6 * * *"
+    - cron: "0 18 * * *"
   push:
     branches: [main]
 

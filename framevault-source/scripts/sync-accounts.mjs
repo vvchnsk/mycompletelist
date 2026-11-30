@@ -65,7 +65,8 @@ async function syncMalOfficial(username, clientId, kind) {
     kind === "anime"
       ? "list_status,mean,main_picture,media_type,start_season,start_date,num_episodes"
       : "list_status,mean,main_picture,media_type,start_date,num_chapters,num_volumes";
-  let url = `https://api.myanimelist.net/v2/users/${encodeURIComponent(username)}/${kind}list?limit=100&nsfw=false&fields=${fields}`;
+  // nsfw=true so R+/H titles on the list are not silently dropped.
+  let url = `https://api.myanimelist.net/v2/users/${encodeURIComponent(username)}/${kind}list?limit=100&nsfw=true&fields=${fields}&sort=list_updated_at`;
 
   while (url) {
     const data = await fetchJson(url, {
