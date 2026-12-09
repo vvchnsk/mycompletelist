@@ -17,7 +17,7 @@ import {
   type StatsScope,
   type VaultActivityStats,
 } from "@/lib/vault-stats";
-import { TAG_LABELS, type LibraryItem } from "@/lib/types";
+import { MEDIA_TAG_LABELS, type LibraryItem } from "@/lib/types";
 
 function formatCount(n: number): string {
   return n.toLocaleString();
@@ -57,14 +57,16 @@ function StatsBlock({ stats }: { stats: VaultActivityStats }) {
       <StatRow label="Anime episodes watched" value={stats.animeEpisodes} />
       <StatRow label="Manga titles" value={stats.mangaTitles} />
       <StatRow label="Manga chapters read" value={stats.mangaChapters} />
+      <StatRow label="Books" value={stats.bookTitles} />
+      <StatRow label="Book pages read" value={stats.bookPages} />
     </div>
   );
 }
 
 const SCOPES: { value: StatsScope; label: string }[] = [
   { value: "total", label: "Total" },
-  { value: "only_me", label: TAG_LABELS.only_me },
-  { value: "with_liubov", label: TAG_LABELS.with_liubov },
+  { value: "only_me", label: MEDIA_TAG_LABELS.only_me },
+  { value: "with_liubov", label: MEDIA_TAG_LABELS.with_liubov },
 ];
 
 export function StatisticsDialog({

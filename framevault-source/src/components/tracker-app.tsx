@@ -52,6 +52,12 @@ import {
   loadDailyBackups,
   type DailyBackup,
 } from "@/lib/daily-backup";
+import {
+  githubPushDueToday,
+  loadGithubToken,
+  pushLibraryToGithub,
+  saveGithubToken,
+} from "@/lib/github-vault-sync";
 import { ManualAddDialog } from "@/components/manual-add-dialog";
 import { ProgressControl } from "@/components/progress-control";
 import { enrichMissingCovers } from "@/lib/covers";
@@ -74,8 +80,11 @@ import {
 import { searchMedia } from "@/lib/search-client";
 import { fetchSyncedLibrary, mergeLibraries } from "@/lib/synced";
 import {
+  BOOK_TAG_LABELS,
   KIND_LABELS,
+  MEDIA_TAG_LABELS,
   STATUS_LABELS,
+  type BookSearchField,
   type LibraryItem,
   type MediaKind,
   type SearchResult,
@@ -99,7 +108,13 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
 ];
 
 function parseKindParam(raw: string | null): KindFilter {
-  if (raw === "film" || raw === "series" || raw === "anime" || raw === "manga") {
+  if (
+    raw === "film" ||
+    raw === "series" ||
+    raw === "anime" ||
+    raw === "manga" ||
+    raw === "book"
+  ) {
     return raw;
   }
   return "all";
@@ -116,10 +131,14 @@ export function TrackerApp({ view }: { view: AppView }) {
   }>({});
   const [query, setQuery] = useState("");
   const [searchKind, setSearchKind] = useState<MediaKind>("film");
+  const [bookField, setBookField] = useState<BookSearchField>("any");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [searchMessage, setSearchMessage] = useState<string | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
+  const [githubTokenDraft, setGithubTokenDraft] = useState("");
+  const [githubNote, setGithubNote] = useState<string | null>(null);
+  const [githubBusy, setGithubBusy] = useState(false);
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [tagFilter, setTagFilter] = useState<TagFilter>("all");
@@ -201,6 +220,34 @@ export function TrackerApp({ view }: { view: AppView }) {
     });
   }, [library, hydrated]);
 
+  useEffect(() => {
+    if (!hydrated || !canEdit || !library.length) return;
+    if (!loadGithubToken() || !githubPushDueToday()) return;
+    let cancelled = false;
+    void (async () => {
+      setGithubBusy(true);
+      try {
+        const result = await pushLibraryToGithub(library);
+        if (!cancelled) setGithubNote(result.message);
+      } catch (error) {
+        if (!cancelled) {
+          setGithubNote(
+            error instanceof Error
+              ? error.message
+              : "GitHub daily save failed",
+          );
+        }
+      } finally {
+        if (!cancelled) setGithubBusy(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // Intentionally once after hydrate when due — not on every library edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, canEdit]);
+
   // Progressive cover fill once after hydrate (sync also enriches on GitHub Actions).
   useEffect(() => {
     if (!hydrated) return;
@@ -252,7 +299,9 @@ export function TrackerApp({ view }: { view: AppView }) {
         setSearching(true);
         setSearchError(null);
         try {
-          const data = await searchMedia(searchKind, q);
+          const data = await searchMedia(searchKind, q, {
+            bookField: searchKind === "book" ? bookField : undefined,
+          });
           if (cancelled) return;
           setResults(data.results ?? []);
           setSearchMessage(data.message ?? null);
@@ -274,7 +323,7 @@ export function TrackerApp({ view }: { view: AppView }) {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [query, searchKind, view]);
+  }, [query, searchKind, bookField, view]);
 
   const filtered = useMemo(() => {
     const q = vaultQuery.trim().toLowerCase();
@@ -482,7 +531,29 @@ export function TrackerApp({ view }: { view: AppView }) {
       href: "/vault/?kind=manga",
       kind: "manga" as const,
     },
+    {
+      label: "Books",
+      value: counts.book,
+      href: "/vault/?kind=book",
+      kind: "book" as const,
+    },
   ];
+
+  async function saveCollectionToGithub(force = false) {
+    if (!requireEdit()) return;
+    setGithubBusy(true);
+    setGithubNote(null);
+    try {
+      const result = await pushLibraryToGithub(library, { force });
+      setGithubNote(result.message);
+    } catch (error) {
+      setGithubNote(
+        error instanceof Error ? error.message : "GitHub save failed",
+      );
+    } finally {
+      setGithubBusy(false);
+    }
+  }
 
   return (
     <div className="relative min-h-full">
@@ -495,7 +566,7 @@ export function TrackerApp({ view }: { view: AppView }) {
       <header className="relative border-b border-[var(--line)]">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-8 sm:px-8 sm:py-10">
           <div className="flex flex-col items-center gap-5 animate-rise">
-            <h1 className="videoteka-mark">Відеотека</h1>
+            <h1 className="videoteka-mark">Моя колекція</h1>
             <div className="flex flex-wrap items-center justify-center gap-2">
               <nav className="site-nav" aria-label="Primary">
                 <Link
@@ -552,6 +623,11 @@ export function TrackerApp({ view }: { view: AppView }) {
             {syncNote && (
               <p className="max-w-2xl text-center text-sm text-[var(--lamp)]" role="status">
                 {syncNote}
+              </p>
+            )}
+            {githubNote && (
+              <p className="max-w-2xl text-center text-sm text-[var(--lamp)]" role="status">
+                {githubNote}
               </p>
             )}
             {view === "vault" && (
@@ -620,6 +696,17 @@ export function TrackerApp({ view }: { view: AppView }) {
                   <Upload className="size-4" />
                   Import
                 </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void saveCollectionToGithub(true)}
+                  disabled={!canEdit || githubBusy || !library.length}
+                  className="border-[var(--line)] bg-[var(--surface)]"
+                  title="Merge this collection into library.json on GitHub"
+                >
+                  <Upload className="size-4" />
+                  {githubBusy ? "Saving…" : "Save to GitHub"}
+                </Button>
                 <input
                   ref={fileRef}
                   type="file"
@@ -633,10 +720,43 @@ export function TrackerApp({ view }: { view: AppView }) {
                 />
               </div>
             )}
+            {view === "vault" && canEdit && (
+              <div className="mx-auto flex w-full max-w-xl flex-col gap-2 sm:flex-row sm:items-center">
+                <Input
+                  type="password"
+                  value={githubTokenDraft}
+                  onChange={(e) => setGithubTokenDraft(e.target.value)}
+                  placeholder={
+                    loadGithubToken()
+                      ? "GitHub token saved locally — paste to replace"
+                      : "GitHub PAT (Contents: Write) for daily auto-save"
+                  }
+                  className="h-9 border-[var(--line)] bg-[var(--surface)]"
+                  aria-label="GitHub personal access token"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="shrink-0 border-[var(--line)] bg-[var(--surface)]"
+                  onClick={() => {
+                    saveGithubToken(githubTokenDraft);
+                    setGithubTokenDraft("");
+                    setGithubNote(
+                      githubTokenDraft.trim()
+                        ? "GitHub token saved in this browser only. Daily auto-save runs when the vault is open."
+                        : "GitHub token cleared.",
+                    );
+                  }}
+                >
+                  Save token
+                </Button>
+              </div>
+            )}
           </div>
 
           <div className="space-y-2 animate-rise delay-3">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {stats.map((stat) => {
                 const active =
                   view === "vault" &&
@@ -678,10 +798,10 @@ export function TrackerApp({ view }: { view: AppView }) {
                   id="search-heading"
                   className="font-heading text-xl text-[var(--ink)]"
                 >
-                  Add to your vault
+                  Add to your collection
                 </h2>
                 <p className="text-sm text-[var(--ink-muted)]">
-                  Search synced catalogs, or{" "}
+                  Search catalogs, or{" "}
                   <span className="text-[var(--ink)]">Add manually</span>. Open{" "}
                   <Link href="/vault/" className="text-[var(--lamp)] hover:underline">
                     Vault
@@ -704,8 +824,22 @@ export function TrackerApp({ view }: { view: AppView }) {
                 <TabsTrigger value="series">TV series</TabsTrigger>
                 <TabsTrigger value="anime">Anime</TabsTrigger>
                 <TabsTrigger value="manga">Manga</TabsTrigger>
+                <TabsTrigger value="book">Books</TabsTrigger>
               </TabsList>
             </Tabs>
+
+            {searchKind === "book" && (
+              <Tabs
+                value={bookField}
+                onValueChange={(v) => setBookField(v as BookSearchField)}
+              >
+                <TabsList className="bg-[var(--surface)] border border-[var(--line)]">
+                  <TabsTrigger value="any">Title & author</TabsTrigger>
+                  <TabsTrigger value="title">Title</TabsTrigger>
+                  <TabsTrigger value="author">Author</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            )}
 
             <div className="relative">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--ink-faint)]" />
@@ -719,10 +853,18 @@ export function TrackerApp({ view }: { view: AppView }) {
                       ? "Search TV series (e.g. Breaking Bad)"
                       : searchKind === "anime"
                         ? "Search anime (e.g. Frieren)"
-                        : "Search manga (e.g. Berserk)"
+                        : searchKind === "manga"
+                          ? "Search manga (e.g. Berserk)"
+                          : bookField === "author"
+                            ? "Search by author (e.g. Забужко)"
+                            : bookField === "title"
+                              ? "Search by title (e.g. Інтернат)"
+                              : "Search books by title or author…"
                 }
                 className="h-11 border-[var(--line)] bg-[var(--surface)] pl-10"
-                aria-label="Search titles"
+                aria-label={
+                  searchKind === "book" ? "Search books" : "Search titles"
+                }
               />
             </div>
 
@@ -807,7 +949,8 @@ export function TrackerApp({ view }: { view: AppView }) {
                 </h2>
                 <p className="text-sm text-[var(--ink-muted)]">
                   Search by name within a category. Header counts are
-                  completed + watching only. Tags: only me · з Коханою.
+                  completed + watching/reading. Media tags: only me · з
+                  Коханою. Books: паперова · електронна · аудіо.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -852,7 +995,11 @@ export function TrackerApp({ view }: { view: AppView }) {
             <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
               <Tabs
                 value={kindFilter}
-                onValueChange={(v) => setKindFilter(v as KindFilter)}
+                onValueChange={(v) => {
+                  const next = v as KindFilter;
+                  setKindFilter(next);
+                  setTagFilter("all");
+                }}
               >
                 <TabsList className="bg-[var(--surface)] border border-[var(--line)]">
                   <TabsTrigger value="all">All</TabsTrigger>
@@ -860,6 +1007,7 @@ export function TrackerApp({ view }: { view: AppView }) {
                   <TabsTrigger value="series">Series</TabsTrigger>
                   <TabsTrigger value="anime">Anime</TabsTrigger>
                   <TabsTrigger value="manga">Manga</TabsTrigger>
+                  <TabsTrigger value="book">Books</TabsTrigger>
                 </TabsList>
               </Tabs>
               <Tabs
@@ -883,8 +1031,28 @@ export function TrackerApp({ view }: { view: AppView }) {
               >
                 <TabsList className="bg-[var(--surface)] border border-[var(--line)]">
                   <TabsTrigger value="all">Any tag</TabsTrigger>
-                  <TabsTrigger value="only_me">only me</TabsTrigger>
-                  <TabsTrigger value="with_liubov">з Коханою</TabsTrigger>
+                  {kindFilter === "book" ? (
+                    <>
+                      <TabsTrigger value="paper">
+                        {BOOK_TAG_LABELS.paper}
+                      </TabsTrigger>
+                      <TabsTrigger value="ebook">
+                        {BOOK_TAG_LABELS.ebook}
+                      </TabsTrigger>
+                      <TabsTrigger value="audio">
+                        {BOOK_TAG_LABELS.audio}
+                      </TabsTrigger>
+                    </>
+                  ) : (
+                    <>
+                      <TabsTrigger value="only_me">
+                        {MEDIA_TAG_LABELS.only_me}
+                      </TabsTrigger>
+                      <TabsTrigger value="with_liubov">
+                        {MEDIA_TAG_LABELS.with_liubov}
+                      </TabsTrigger>
+                    </>
+                  )}
                 </TabsList>
               </Tabs>
               <div className="flex items-center gap-2">
@@ -1118,6 +1286,7 @@ export function TrackerApp({ view }: { view: AppView }) {
                       </div>
                       <TagToggles
                         tags={item.tags}
+                        kind={item.kind}
                         onToggle={(tag) => {
                           if (!requireEdit()) return;
                           setLibrary((prev) =>
@@ -1288,7 +1457,7 @@ export function TrackerApp({ view }: { view: AppView }) {
 
       <footer className="relative border-t border-[var(--line)]">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-sm text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p>Framevault · GitHub Actions sync · GitHub Pages host</p>
+          <p>Моя колекція · daily GitHub backup · GitHub Pages</p>
           <p>MAL + IMDb ratings via API/CSV · your scores & tags stay local</p>
         </div>
       </footer>

@@ -138,7 +138,8 @@ export function ManualAddDialog({
     setOpen(false);
   }
 
-  const unit = kind === "manga" ? "chapters" : "episodes";
+  const unit =
+    kind === "book" ? "pages" : kind === "manga" ? "chapters" : "episodes";
   const showProgress = supportsProgress(kind);
 
   return (
@@ -161,11 +162,13 @@ export function ManualAddDialog({
       </DialogTrigger>
       <DialogContent className="border-[var(--line)] bg-[var(--surface)] sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-heading">Add to your vault</DialogTitle>
+          <DialogTitle className="font-heading">
+            Add to your collection
+          </DialogTitle>
           <DialogDescription>
             Type a title and pick a catalog match to pull the cover
-            automatically. If nothing matches, you can still save a custom title
-            without a cover.
+            automatically. Books search Open Library. If nothing matches, you
+            can still save a custom title without a cover.
           </DialogDescription>
         </DialogHeader>
 
@@ -186,6 +189,7 @@ export function ManualAddDialog({
                 <SelectItem value="series">TV series</SelectItem>
                 <SelectItem value="anime">Anime</SelectItem>
                 <SelectItem value="manga">Manga</SelectItem>
+                <SelectItem value="book">Book</SelectItem>
                 <SelectItem value="film">Film</SelectItem>
               </SelectContent>
             </Select>

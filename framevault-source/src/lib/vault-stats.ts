@@ -1,4 +1,4 @@
-import type { LibraryItem, MediaKind, VaultTag, WatchStatus } from "./types";
+import type { LibraryItem, MediaKind, MediaTag, WatchStatus } from "./types";
 
 /** Titles that count toward activity stats and header chips. */
 export const ACTIVE_STATUSES: WatchStatus[] = ["completed", "watching"];
@@ -7,7 +7,7 @@ export function isActiveStatus(status: WatchStatus): boolean {
   return status === "completed" || status === "watching";
 }
 
-/** Episodes/chapters watched: for completed, prefer total when known. */
+/** Episodes/chapters/pages watched: for completed, prefer total when known. */
 export function progressWatched(item: LibraryItem): number {
   const current = item.progressCurrent ?? 0;
   if (
@@ -30,6 +30,8 @@ export interface VaultActivityStats {
   animeEpisodes: number;
   mangaTitles: number;
   mangaChapters: number;
+  bookTitles: number;
+  bookPages: number;
 }
 
 function filterByScope(
@@ -38,7 +40,7 @@ function filterByScope(
 ): LibraryItem[] {
   const active = items.filter((i) => isActiveStatus(i.status));
   if (scope === "total") return active;
-  const tag: VaultTag = scope;
+  const tag: MediaTag = scope;
   return active.filter((i) => (i.tags ?? []).includes(tag));
 }
 
@@ -53,6 +55,7 @@ export function computeActivityStats(
   const series = byKind("series");
   const anime = byKind("anime");
   const manga = byKind("manga");
+  const books = byKind("book");
 
   return {
     films,
@@ -62,6 +65,8 @@ export function computeActivityStats(
     animeEpisodes: anime.reduce((sum, i) => sum + progressWatched(i), 0),
     mangaTitles: manga.length,
     mangaChapters: manga.reduce((sum, i) => sum + progressWatched(i), 0),
+    bookTitles: books.length,
+    bookPages: books.reduce((sum, i) => sum + progressWatched(i), 0),
   };
 }
 
@@ -71,6 +76,7 @@ export function countActiveByKind(items: LibraryItem[]): {
   series: number;
   anime: number;
   manga: number;
+  book: number;
 } {
   const active = items.filter((i) => isActiveStatus(i.status));
   return {
@@ -79,5 +85,6 @@ export function countActiveByKind(items: LibraryItem[]): {
     series: active.filter((i) => i.kind === "series").length,
     anime: active.filter((i) => i.kind === "anime").length,
     manga: active.filter((i) => i.kind === "manga").length,
+    book: active.filter((i) => i.kind === "book").length,
   };
 }

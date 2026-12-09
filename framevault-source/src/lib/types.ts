@@ -1,8 +1,20 @@
-export type MediaKind = "film" | "series" | "anime" | "manga";
+export type MediaKind = "film" | "series" | "anime" | "manga" | "book";
 
-/** Episode/chapter progress (MAL-style 7/31) — not used for movies. */
+/** Episode/chapter/page progress — not used for movies. */
 export function supportsProgress(kind: MediaKind): boolean {
-  return kind === "series" || kind === "anime" || kind === "manga";
+  return (
+    kind === "series" ||
+    kind === "anime" ||
+    kind === "manga" ||
+    kind === "book"
+  );
+}
+
+export function defaultProgressUnit(kind: MediaKind): ProgressUnit | undefined {
+  if (kind === "book") return "pages";
+  if (kind === "manga") return "chapters";
+  if (kind === "series" || kind === "anime") return "episodes";
+  return undefined;
 }
 
 export type WatchStatus =
@@ -14,9 +26,15 @@ export type WatchStatus =
   | "dropped"
   | "on_hold";
 
-export type ProgressUnit = "episodes" | "chapters";
+export type ProgressUnit = "episodes" | "chapters" | "pages";
 
-export type VaultTag = "only_me" | "with_liubov";
+/** Film/anime/manga relationship tags. */
+export type MediaTag = "only_me" | "with_liubov";
+
+/** Book format tags only (not used on film/anime). */
+export type BookTag = "paper" | "ebook" | "audio";
+
+export type VaultTag = MediaTag | BookTag;
 
 export interface SearchResult {
   id: string;
@@ -27,12 +45,18 @@ export interface SearchResult {
   score?: number;
   url?: string;
   subtitle?: string;
-  /** Known total episodes/chapters from search/sync when available. */
+  /** Known total episodes/chapters/pages from search/sync when available. */
   progressTotal?: number;
   progressUnit?: ProgressUnit;
 }
 
-export type ItemSource = "mal" | "imdb" | "local" | "demo" | "search";
+export type ItemSource =
+  | "mal"
+  | "imdb"
+  | "local"
+  | "demo"
+  | "search"
+  | "openlibrary";
 
 export interface LibraryItem extends SearchResult {
   status: WatchStatus;
@@ -42,7 +66,7 @@ export interface LibraryItem extends SearchResult {
   source?: ItemSource;
   account?: string;
   tags?: VaultTag[];
-  /** Episodes or chapters watched (MAL-style 7/31). */
+  /** Episodes, chapters, or pages progressed. */
   progressCurrent?: number;
   progressTotal?: number;
   progressUnit?: ProgressUnit;
@@ -77,14 +101,41 @@ export const KIND_LABELS: Record<MediaKind, string> = {
   series: "TV series",
   anime: "Anime",
   manga: "Manga",
+  book: "Book",
 };
 
-export const TAG_LABELS: Record<VaultTag, string> = {
+export const MEDIA_TAG_LABELS: Record<MediaTag, string> = {
   only_me: "only me",
   with_liubov: "з Коханою",
 };
 
-export const ALL_TAGS: VaultTag[] = ["only_me", "with_liubov"];
+export const BOOK_TAG_LABELS: Record<BookTag, string> = {
+  paper: "паперова",
+  ebook: "електронна",
+  audio: "аудіо",
+};
+
+/** @deprecated use MEDIA_TAG_LABELS / BOOK_TAG_LABELS */
+export const TAG_LABELS: Record<VaultTag, string> = {
+  ...MEDIA_TAG_LABELS,
+  ...BOOK_TAG_LABELS,
+};
+
+export const ALL_MEDIA_TAGS: MediaTag[] = ["only_me", "with_liubov"];
+export const ALL_BOOK_TAGS: BookTag[] = ["paper", "ebook", "audio"];
+export const ALL_TAGS: VaultTag[] = [...ALL_MEDIA_TAGS, ...ALL_BOOK_TAGS];
+
+export function isBookTag(tag: VaultTag): tag is BookTag {
+  return tag === "paper" || tag === "ebook" || tag === "audio";
+}
+
+export function isMediaTag(tag: VaultTag): tag is MediaTag {
+  return tag === "only_me" || tag === "with_liubov";
+}
+
+export function tagsForKind(kind: MediaKind): VaultTag[] {
+  return kind === "book" ? ALL_BOOK_TAGS : ALL_MEDIA_TAGS;
+}
 
 export type SortKey =
   | "updated"
@@ -93,3 +144,5 @@ export type SortKey =
   | "rating"
   | "year"
   | "status";
+
+export type BookSearchField = "any" | "title" | "author";

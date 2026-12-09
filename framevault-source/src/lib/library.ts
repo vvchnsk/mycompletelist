@@ -5,7 +5,7 @@ import type {
   VaultTag,
   WatchStatus,
 } from "./types";
-import { supportsProgress } from "./types";
+import { defaultProgressUnit, supportsProgress } from "./types";
 
 const STORAGE_KEY = "framevault-library-v1";
 
@@ -39,14 +39,19 @@ export function upsertItem(
             ...i,
             ...result,
             status,
-            source: i.source ?? "local",
             progressCurrent: i.progressCurrent,
             progressTotal: result.progressTotal || i.progressTotal,
             progressUnit: supportsProgress(i.kind)
               ? result.progressUnit ||
                 i.progressUnit ||
-                (i.kind === "manga" ? "chapters" : "episodes")
+                defaultProgressUnit(i.kind)
               : undefined,
+            source:
+              result.kind === "book"
+                ? i.source === "openlibrary" || !i.source
+                  ? "openlibrary"
+                  : i.source
+                : (i.source ?? "local"),
             updatedAt: now,
           }
         : i,
@@ -56,14 +61,13 @@ export function upsertItem(
     {
       ...result,
       status,
-      source: "local",
+      source: result.kind === "book" ? "openlibrary" : "local",
       progressCurrent: supportsProgress(result.kind) ? 0 : undefined,
       progressTotal: supportsProgress(result.kind)
         ? result.progressTotal
         : undefined,
       progressUnit: supportsProgress(result.kind)
-        ? result.progressUnit ||
-          (result.kind === "manga" ? "chapters" : "episodes")
+        ? result.progressUnit || defaultProgressUnit(result.kind)
         : undefined,
       addedAt: now,
       updatedAt: now,
@@ -213,8 +217,7 @@ export function updateProgress(
       ...i,
       progressCurrent: current,
       progressTotal: total,
-      progressUnit:
-        i.progressUnit ?? (i.kind === "manga" ? "chapters" : "episodes"),
+      progressUnit: i.progressUnit ?? defaultProgressUnit(i.kind),
       status,
       updatedAt: now,
     };
@@ -240,7 +243,7 @@ export function createManualItem(input: {
     input.id?.trim() ||
     `manual-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const withProgress = supportsProgress(input.kind);
-  const unit = input.kind === "manga" ? "chapters" : "episodes";
+  const unit = defaultProgressUnit(input.kind) ?? "episodes";
   const total =
     withProgress && input.progressTotal != null && input.progressTotal > 0
       ? Math.floor(input.progressTotal)

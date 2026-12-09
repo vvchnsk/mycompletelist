@@ -116,6 +116,21 @@ export async function resolveCover(input: {
   if (input.kind === "anime" || input.kind === "manga") {
     return anilistCover(input.title, input.kind);
   }
+  if (input.kind === "book" && /^OL\d+W$/i.test(input.id)) {
+    try {
+      const res = await fetch(
+        `https://openlibrary.org/works/${input.id}.json`,
+        { headers: { Accept: "application/json", "User-Agent": UA } },
+      );
+      if (!res.ok) return undefined;
+      const data = (await res.json()) as { covers?: number[] };
+      const coverId = data.covers?.[0];
+      if (coverId == null) return undefined;
+      return `https://covers.openlibrary.org/b/id/${coverId}-M.jpg`;
+    } catch {
+      return undefined;
+    }
+  }
   return undefined;
 }
 

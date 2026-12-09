@@ -6,7 +6,7 @@ export default function Home() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-6xl px-5 py-16 text-[var(--ink-muted)]">
-          Loading Framevault…
+          Loading Моя колекція…
         </div>
       }
     >

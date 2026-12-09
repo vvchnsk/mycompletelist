@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { supportsProgress, type LibraryItem, type ProgressUnit } from "@/lib/types";
 
 function unitLabel(unit?: ProgressUnit, kind?: LibraryItem["kind"]) {
+  if (unit === "pages" || kind === "book") return "pages";
   if (unit === "chapters" || kind === "manga") return "chapters";
   return "episodes";
 }

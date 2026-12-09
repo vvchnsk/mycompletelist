@@ -505,13 +505,21 @@ function mergeVaultSource(existing, incoming, source, okKinds) {
       prev.status === "completed" || item.status === "completed"
         ? "completed"
         : item.status;
-    const canProgress = ["series", "anime", "manga"].includes(prev.kind);
+    const canProgress = ["series", "anime", "manga", "book"].includes(
+      prev.kind,
+    );
     const progressCurrent = Math.max(
       prev.progressCurrent ?? 0,
       item.progressCurrent ?? 0,
     );
     const progressTotal =
       item.progressTotal || prev.progressTotal || undefined;
+    const defaultUnit =
+      prev.kind === "book"
+        ? "pages"
+        : prev.kind === "manga"
+          ? "chapters"
+          : "episodes";
     map.set(key, {
       ...prev,
       title: item.title || prev.title,
@@ -527,9 +535,7 @@ function mergeVaultSource(existing, incoming, source, okKinds) {
       progressCurrent: canProgress ? progressCurrent || undefined : undefined,
       progressTotal: canProgress ? progressTotal : undefined,
       progressUnit: canProgress
-        ? item.progressUnit ||
-          prev.progressUnit ||
-          (prev.kind === "manga" ? "chapters" : "episodes")
+        ? item.progressUnit || prev.progressUnit || defaultUnit
         : undefined,
       removedFromSource: false,
       addedAt: prev.addedAt || item.addedAt,

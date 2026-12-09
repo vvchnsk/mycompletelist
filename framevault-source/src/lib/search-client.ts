@@ -1,6 +1,7 @@
 import { searchMockFilms } from "./mock-films";
 import { searchMockSeries } from "./mock-series";
-import type { MediaKind, SearchResult } from "./types";
+import { searchOpenLibrary } from "./openlibrary";
+import type { BookSearchField, MediaKind, SearchResult } from "./types";
 
 interface SearchResponse {
   results: SearchResult[];
@@ -102,13 +103,15 @@ async function searchAniListClient(
 export async function searchMedia(
   kind: MediaKind,
   query: string,
+  options?: { bookField?: BookSearchField },
 ): Promise<SearchResponse> {
+  const bookField = options?.bookField ?? "any";
   const path =
     kind === "film" ? "films" : kind === "series" ? "series" : kind;
   try {
-    const res = await fetch(
-      `/api/search/${path}?q=${encodeURIComponent(query)}`,
-    );
+    const qs = new URLSearchParams({ q: query });
+    if (kind === "book") qs.set("field", bookField);
+    const res = await fetch(`/api/search/${path}?${qs.toString()}`);
     if (res.ok) {
       return (await res.json()) as SearchResponse;
     }
@@ -132,6 +135,29 @@ export async function searchMedia(
       message:
         "Static mode: TV series search uses the demo catalog. Add manually or sync an IMDb CSV with series.",
     };
+  }
+
+  if (kind === "book") {
+    try {
+      const results = await searchOpenLibrary(query, bookField);
+      return {
+        results,
+        source: "openlibrary",
+        message:
+          bookField === "author"
+            ? "Open Library · by author"
+            : bookField === "title"
+              ? "Open Library · by title"
+              : "Open Library · title & author",
+      };
+    } catch (error) {
+      return {
+        results: [],
+        source: "error",
+        message:
+          error instanceof Error ? error.message : "Open Library search failed",
+      };
+    }
   }
 
   try {

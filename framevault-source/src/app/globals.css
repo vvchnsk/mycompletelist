@@ -140,10 +140,10 @@
 
 .videoteka-mark {
   font-family: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
-  font-size: clamp(2.8rem, 9vw, 5.2rem);
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1;
+  font-size: clamp(2.4rem, 8vw, 4.6rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
   text-align: center;
   background: linear-gradient(120deg, #f4f7f5 15%, var(--vault-amber) 80%);
   -webkit-background-clip: text;

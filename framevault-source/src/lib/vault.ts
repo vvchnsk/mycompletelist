@@ -46,12 +46,19 @@ export function mergeVaultSource(
     const canProgress =
       prev.kind === "series" ||
       prev.kind === "anime" ||
-      prev.kind === "manga";
+      prev.kind === "manga" ||
+      prev.kind === "book";
     const progressCurrent = Math.max(
       prev.progressCurrent ?? 0,
       item.progressCurrent ?? 0,
     );
     const progressTotal = item.progressTotal || prev.progressTotal || undefined;
+    const defaultUnit =
+      prev.kind === "book"
+        ? "pages"
+        : prev.kind === "manga"
+          ? "chapters"
+          : "episodes";
     map.set(key, {
       ...prev,
       title: item.title || prev.title,
@@ -67,9 +74,7 @@ export function mergeVaultSource(
       progressCurrent: canProgress ? progressCurrent || undefined : undefined,
       progressTotal: canProgress ? progressTotal : undefined,
       progressUnit: canProgress
-        ? item.progressUnit ||
-          prev.progressUnit ||
-          (prev.kind === "manga" ? "chapters" : "episodes")
+        ? item.progressUnit || prev.progressUnit || defaultUnit
         : undefined,
       removedFromSource: false,
       addedAt: prev.addedAt || item.addedAt,
@@ -153,7 +158,11 @@ export function mergeLifetimeLibraries(
           ? undefined
           : existing.progressUnit ||
             item.progressUnit ||
-            (existing.kind === "manga" ? "chapters" : "episodes"),
+            (existing.kind === "book"
+              ? "pages"
+              : existing.kind === "manga"
+                ? "chapters"
+                : "episodes"),
       source: existing.source ?? item.source,
       account: existing.account ?? item.account,
       removedFromSource: Boolean(

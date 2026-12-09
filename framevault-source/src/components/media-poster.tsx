@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Film, BookOpen, Clapperboard, Tv } from "lucide-react";
+import { Film, BookOpen, BookMarked, Clapperboard, Tv } from "lucide-react";
 import type { MediaKind } from "@/lib/types";
 
 const ICONS = {
@@ -9,6 +9,7 @@ const ICONS = {
   series: Tv,
   anime: Clapperboard,
   manga: BookOpen,
+  book: BookMarked,
 } as const;
 
 export function MediaPoster({

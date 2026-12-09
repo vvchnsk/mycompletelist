@@ -1,7 +1,9 @@
-# Framevault
+# Моя колекція (Framevault)
 
-Personal shelf for **your** IMDb films and **your** MyAnimeList anime/manga.  
-Runs **on GitHub only**: Actions syncs your accounts → Pages hosts the site.
+Personal shelf for **your** IMDb films, **your** MyAnimeList anime/manga, and **books** from Open Library (search by title or author).  
+Runs **on GitHub**: Actions syncs MAL/IMDb → Pages hosts the site. The full browser collection (including books, notes, tags) can **auto-save to GitHub once per day** when you paste a fine-grained PAT (Contents: Write) in the Vault UI — token stays in localStorage only.
+
+**Book tags** (books only): паперова · електронна · аудіо. Media tags (only me / з Коханою) stay for film/anime/manga.
 
 ---
 

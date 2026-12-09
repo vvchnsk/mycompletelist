@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { Figtree, Geist_Mono, Syne } from "next/font/google";
+import { Geist_Mono, Manrope, Unbounded } from "next/font/google";
 import "./globals.css";
 
-const syne = Syne({
+const unbounded = Unbounded({
   variable: "--font-syne",
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  subsets: ["latin", "cyrillic"],
+  weight: ["500", "600", "700"],
 });
 
-const figtree = Figtree({
+const manrope = Manrope({
   variable: "--font-figtree",
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
 });
 
 const geistMono = Geist_Mono({
@@ -19,16 +19,16 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Framevault — track films, anime & manga",
+  title: "Моя колекція — films, anime, manga & books",
   description:
-    "Personal tracker for IMDb films and MyAnimeList anime/manga. Search, rate, and keep a backup of your list from a GitHub-hosted Next.js app.",
+    "Personal collection for IMDb films, MyAnimeList anime/manga, and Open Library books. Search, rate, and keep a daily GitHub backup.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
-      className={`${syne.variable} ${figtree.variable} ${geistMono.variable} h-full antialiased`}
+      lang="uk"
+      className={`${unbounded.variable} ${manrope.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>
