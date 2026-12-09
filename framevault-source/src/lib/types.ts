@@ -8,6 +8,7 @@ export function supportsProgress(kind: MediaKind): boolean {
 export type WatchStatus =
   | "plan"
   | "plan_together"
+  | "waiting_release"
   | "watching"
   | "completed"
   | "dropped"
@@ -64,6 +65,7 @@ export interface SyncedLibraryFile {
 export const STATUS_LABELS: Record<WatchStatus, string> = {
   plan: "Plan to watch",
   plan_together: "Plan to watch з Коханою",
+  waiting_release: "Очікую виходу",
   watching: "Watching",
   completed: "Completed",
   dropped: "Dropped",

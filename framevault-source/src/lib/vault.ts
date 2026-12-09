@@ -125,14 +125,24 @@ export function mergeLifetimeLibraries(
     map.set(key, {
       ...existing,
       ...(newerLocal ? item : {}),
+      // Catalog titles from MAL/IMDb win so English MAL names refresh on sync.
+      title:
+        existing.source === "mal" || existing.source === "imdb"
+          ? existing.title
+          : newerLocal
+            ? item.title
+            : existing.title,
       status,
       rating: newerLocal
         ? (item.rating ?? existing.rating)
         : (existing.rating ?? item.rating),
       // Prefer any available cover; local enrichment often fills IMDb blanks.
       image: item.image || existing.image,
-      // Tags are always local / user-owned.
+      // Tags + notes are always local / user-owned.
       tags: item.tags?.length ? item.tags : existing.tags,
+      notes: item.notes?.trim()
+        ? item.notes
+        : existing.notes,
       progressCurrent: Math.max(
         existing.progressCurrent ?? 0,
         item.progressCurrent ?? 0,

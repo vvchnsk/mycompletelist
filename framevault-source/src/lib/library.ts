@@ -102,6 +102,21 @@ export function updateRating(
   );
 }
 
+export function updateNotes(
+  items: LibraryItem[],
+  id: string,
+  kind: LibraryItem["kind"],
+  notes: string,
+): LibraryItem[] {
+  const now = new Date().toISOString();
+  const cleaned = notes.trim();
+  return items.map((i) =>
+    i.id === id && i.kind === kind
+      ? { ...i, notes: cleaned || undefined, updatedAt: now }
+      : i,
+  );
+}
+
 export function updateImage(
   items: LibraryItem[],
   id: string,
@@ -218,6 +233,7 @@ export function createManualItem(input: {
   url?: string;
   score?: number;
   subtitle?: string;
+  notes?: string;
 }): LibraryItem {
   const now = new Date().toISOString();
   const id =
@@ -250,6 +266,7 @@ export function createManualItem(input: {
     subtitle: input.subtitle,
     status,
     source: "local",
+    notes: input.notes?.trim() || undefined,
     tags: status === "plan_together" ? ["with_liubov"] : undefined,
     progressCurrent: withProgress ? current : undefined,
     progressTotal: withProgress ? total : undefined,

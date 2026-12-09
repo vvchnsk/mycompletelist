@@ -12,6 +12,7 @@ import { STATUS_LABELS, type WatchStatus } from "@/lib/types";
 const STATUSES: WatchStatus[] = [
   "plan",
   "plan_together",
+  "waiting_release",
   "watching",
   "completed",
   "on_hold",

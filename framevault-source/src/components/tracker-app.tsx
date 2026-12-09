@@ -56,6 +56,7 @@ import { ManualAddDialog } from "@/components/manual-add-dialog";
 import { ProgressControl } from "@/components/progress-control";
 import { enrichMissingCovers } from "@/lib/covers";
 import {
+  createManualItem,
   exportLibraryJson,
   importLibraryJson,
   loadLibrary,
@@ -64,6 +65,7 @@ import {
   sortLibrary,
   toggleTag,
   updateImage,
+  updateNotes,
   updateProgress,
   updateRating,
   updateStatus,
@@ -88,10 +90,10 @@ type TagFilter = "all" | VaultTag;
 type AppView = "add" | "vault";
 
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+  { value: "added", label: "Date added" },
+  { value: "title", label: "Alphabet A–Z" },
+  { value: "rating", label: "My score" },
   { value: "updated", label: "Recently updated" },
-  { value: "added", label: "Recently added" },
-  { value: "title", label: "Title A–Z" },
-  { value: "rating", label: "My rating" },
   { value: "year", label: "Year" },
   { value: "status", label: "Status" },
 ];
@@ -121,11 +123,14 @@ export function TrackerApp({ view }: { view: AppView }) {
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [tagFilter, setTagFilter] = useState<TagFilter>("all");
-  const [sortKey, setSortKey] = useState<SortKey>("updated");
+  const [sortKey, setSortKey] = useState<SortKey>("added");
   const [vaultQuery, setVaultQuery] = useState("");
   const [pageSize, setPageSize] = useState<10 | 50 | 100>(10);
   const [page, setPage] = useState(1);
   const [editingKey, setEditingKey] = useState<string | null>(null);
+  const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
+  const [waitingTitle, setWaitingTitle] = useState("");
+  const [waitingNotes, setWaitingNotes] = useState("");
   const [authConfig, setAuthConfig] = useState<AuthConfig | null>(null);
   const [session, setSession] = useState<AuthSession | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -285,6 +290,7 @@ export function TrackerApp({ view }: { view: AppView }) {
           item.subtitle,
           item.year,
           item.account,
+          item.notes,
         ]
           .filter(Boolean)
           .join(" ")
@@ -333,6 +339,45 @@ export function TrackerApp({ view }: { view: AppView }) {
 
   function itemKey(item: Pick<LibraryItem, "kind" | "id">) {
     return `${item.kind}:${item.id}`;
+  }
+
+  function addWaitingRelease() {
+    if (!requireEdit()) return;
+    const title = waitingTitle.trim();
+    if (!title) {
+      setSyncNote("Enter a title for Очікую виходу.");
+      return;
+    }
+    const item = createManualItem({
+      title,
+      kind: "anime",
+      status: "waiting_release",
+      notes: waitingNotes,
+      subtitle: "Очікую виходу",
+    });
+    startTransition(() => {
+      setLibrary((prev) => [item, ...prev]);
+    });
+    setWaitingTitle("");
+    setWaitingNotes("");
+    setSyncNote(`Added “${title}” to Очікую виходу.`);
+  }
+
+  function beginEdit(item: LibraryItem) {
+    const key = itemKey(item);
+    if (editingKey === key) {
+      saveNotes(item);
+      setEditingKey(null);
+      return;
+    }
+    setNoteDrafts((prev) => ({ ...prev, [key]: item.notes ?? "" }));
+    setEditingKey(key);
+  }
+
+  function saveNotes(item: LibraryItem) {
+    const key = itemKey(item);
+    const draft = noteDrafts[key] ?? item.notes ?? "";
+    setLibrary((prev) => updateNotes(prev, item.id, item.kind, draft));
   }
 
   function isTracked(result: SearchResult) {
@@ -827,6 +872,9 @@ export function TrackerApp({ view }: { view: AppView }) {
                   <TabsTrigger value="completed">Done</TabsTrigger>
                   <TabsTrigger value="plan">Plan</TabsTrigger>
                   <TabsTrigger value="plan_together">Plan з Коханою</TabsTrigger>
+                  <TabsTrigger value="waiting_release">
+                    Очікую виходу
+                  </TabsTrigger>
                 </TabsList>
               </Tabs>
               <Tabs
@@ -856,19 +904,70 @@ export function TrackerApp({ view }: { view: AppView }) {
               </div>
             </div>
 
+            {statusFilter === "waiting_release" && canEdit && (
+              <div className="waiting-add flex flex-col gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 sm:flex-row sm:items-start">
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Input
+                    value={waitingTitle}
+                    onChange={(e) => setWaitingTitle(e.target.value)}
+                    placeholder="Title name…"
+                    className="h-10 border-[var(--line)] bg-[var(--bg)]"
+                    aria-label="Waiting for release title"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        addWaitingRelease();
+                      }
+                    }}
+                  />
+                  <textarea
+                    value={waitingNotes}
+                    onChange={(e) => setWaitingNotes(e.target.value)}
+                    placeholder="Comment (optional)…"
+                    className="item-notes"
+                    rows={2}
+                    aria-label="Waiting for release comment"
+                  />
+                </div>
+                <Button
+                  type="button"
+                  onClick={addWaitingRelease}
+                  className="shrink-0 bg-[var(--lamp)] text-[var(--lamp-ink)] hover:bg-[var(--lamp-hot)]"
+                >
+                  <Plus className="size-4" />
+                  Add
+                </Button>
+              </div>
+            )}
+
             {!hydrated ? (
               <p className="text-sm text-[var(--ink-muted)]">Loading library…</p>
             ) : filtered.length === 0 ? (
               <div className="empty-state">
                 <p className="font-heading text-lg text-[var(--ink)]">
-                  Nothing matches these filters
+                  {statusFilter === "waiting_release"
+                    ? "Nothing waiting yet"
+                    : "Nothing matches these filters"}
                 </p>
                 <p className="mt-1 max-w-sm text-sm text-[var(--ink-muted)]">
-                  Try another name, kind, or tag — or{" "}
-                  <Link href="/" className="text-[var(--lamp)] hover:underline">
-                    add a title
-                  </Link>
-                  .
+                  {statusFilter === "waiting_release" ? (
+                    canEdit ? (
+                      <>Type a title above and press Add.</>
+                    ) : (
+                      <>Log in to add titles you’re waiting for.</>
+                    )
+                  ) : (
+                    <>
+                      Try another name, kind, or tag — or{" "}
+                      <Link
+                        href="/"
+                        className="text-[var(--lamp)] hover:underline"
+                      >
+                        add a title
+                      </Link>
+                      .
+                    </>
+                  )}
                 </p>
               </div>
             ) : (
@@ -1026,29 +1125,80 @@ export function TrackerApp({ view }: { view: AppView }) {
                           );
                         }}
                       />
-                      <ProgressControl
-                        item={item}
-                        editing={editingKey === itemKey(item)}
-                        canEdit={canEdit}
-                        onChange={(patch) =>
-                          setLibrary((prev) =>
-                            updateProgress(prev, item.id, item.kind, patch),
-                          )
-                        }
-                        onSaved={() => setEditingKey(null)}
-                        onComplete={() => {
-                          if (!requireEdit()) return;
-                          setLibrary((prev) =>
-                            updateStatus(
-                              prev,
-                              item.id,
-                              item.kind,
-                              "completed",
-                            ),
-                          );
-                          setEditingKey(null);
-                        }}
-                      />
+                      {supportsProgress(item.kind) &&
+                        item.status !== "waiting_release" && (
+                        <ProgressControl
+                          item={item}
+                          editing={editingKey === itemKey(item)}
+                          canEdit={canEdit}
+                          onChange={(patch) =>
+                            setLibrary((prev) =>
+                              updateProgress(prev, item.id, item.kind, patch),
+                            )
+                          }
+                          onSaved={() => {
+                            saveNotes(item);
+                            setEditingKey(null);
+                          }}
+                          onComplete={() => {
+                            if (!requireEdit()) return;
+                            saveNotes(item);
+                            setLibrary((prev) =>
+                              updateStatus(
+                                prev,
+                                item.id,
+                                item.kind,
+                                "completed",
+                              ),
+                            );
+                            setEditingKey(null);
+                          }}
+                        />
+                      )}
+                      {editingKey === itemKey(item) ? (
+                        <div className="space-y-1.5">
+                          <label
+                            className="text-xs text-[var(--ink-faint)]"
+                            htmlFor={`notes-${itemKey(item)}`}
+                          >
+                            Comment
+                          </label>
+                          <textarea
+                            id={`notes-${itemKey(item)}`}
+                            className="item-notes"
+                            rows={3}
+                            value={
+                              noteDrafts[itemKey(item)] ?? item.notes ?? ""
+                            }
+                            onChange={(e) =>
+                              setNoteDrafts((prev) => ({
+                                ...prev,
+                                [itemKey(item)]: e.target.value,
+                              }))
+                            }
+                            placeholder="Write a note about this title…"
+                          />
+                          <div className="flex flex-wrap gap-2">
+                            <Button
+                              type="button"
+                              size="sm"
+                              className="h-7 bg-[var(--lamp)] px-3 text-xs text-[var(--lamp-ink)] hover:bg-[var(--lamp-hot)]"
+                              onClick={() => {
+                                saveNotes(item);
+                                setEditingKey(null);
+                              }}
+                            >
+                              Save comment
+                            </Button>
+                          </div>
+                        </div>
+                      ) : item.notes ? (
+                        <p className="item-notes-view">{item.notes}</p>
+                      ) : canEdit ? (
+                        <p className="item-notes-view text-[var(--ink-faint)]">
+                          No comment yet — use Edit to add one.
+                        </p>
+                      ) : null}
                     </div>
                     <div className="flex shrink-0 flex-col items-center gap-1">
                       {canEdit && (
@@ -1071,27 +1221,22 @@ export function TrackerApp({ view }: { view: AppView }) {
                           <Trash2 className="size-4" />
                         </Button>
                       )}
-                      {canEdit && supportsProgress(item.kind) && (
+                      {canEdit && (
                         <Button
                           variant="ghost"
                           size="sm"
                           className="h-7 px-2 text-xs text-[var(--ink-muted)] hover:text-[var(--ink)]"
-                          onClick={() => {
-                            const key = itemKey(item);
-                            setEditingKey((cur) =>
-                              cur === key ? null : key,
-                            );
-                          }}
+                          onClick={() => beginEdit(item)}
                           aria-label={
                             editingKey === itemKey(item)
-                              ? `Cancel editing ${item.title}`
-                              : `Edit progress for ${item.title}`
+                              ? `Close editor for ${item.title}`
+                              : `Edit ${item.title}`
                           }
                         >
                           {editingKey === itemKey(item) ? (
                             <>
                               <X className="size-3.5" />
-                              Cancel
+                              Close
                             </>
                           ) : (
                             <>

@@ -63,8 +63,8 @@ async function syncMalOfficial(username, clientId, kind) {
   const items = [];
   const fields =
     kind === "anime"
-      ? "list_status,mean,main_picture,media_type,start_season,start_date,num_episodes"
-      : "list_status,mean,main_picture,media_type,start_date,num_chapters,num_volumes";
+      ? "list_status,mean,main_picture,media_type,start_season,start_date,num_episodes,alternative_titles"
+      : "list_status,mean,main_picture,media_type,start_date,num_chapters,num_volumes,alternative_titles";
   // nsfw=true so R+/H titles on the list are not silently dropped.
   let url = `https://api.myanimelist.net/v2/users/${encodeURIComponent(username)}/${kind}list?limit=100&nsfw=true&fields=${fields}&sort=list_updated_at`;
 
@@ -86,10 +86,14 @@ async function syncMalOfficial(username, clientId, kind) {
       const progressCurrent = isAnime
         ? row.list_status?.num_episodes_watched
         : row.list_status?.num_chapters_read;
+      const english =
+        node.alternative_titles?.en?.trim() ||
+        node.alternative_titles?.english?.trim() ||
+        "";
       items.push({
         id: String(node.id),
         kind: isAnime ? "anime" : "manga",
-        title: node.title,
+        title: english || node.title,
         year: year ? String(year) : undefined,
         image: node.main_picture?.medium || node.main_picture?.large,
         score: node.mean ?? undefined,
@@ -141,7 +145,10 @@ async function syncMalJikan(username, kind) {
       items.push({
         id: String(entry.mal_id),
         kind: isAnime ? "anime" : "manga",
-        title: entry.title,
+        title:
+          entry.title_english?.trim() ||
+          entry.title_english ||
+          entry.title,
         year: entry.year ? String(entry.year) : undefined,
         image: entry.images?.jpg?.image_url,
         score: entry.score ?? undefined,

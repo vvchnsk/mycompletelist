@@ -151,25 +151,25 @@
   color: transparent;
 }
 
-/* Must beat .media-row background (same file, higher specificity). */
+/* Excel green (#548235) nudged a bit darker for completed rows. */
 .media-row.row-completed {
-  --ink: #12301c;
-  --ink-muted: #2f5a40;
-  --ink-faint: #4a6f58;
-  --surface: #eef8f1;
-  --surface-raised: #f7fcf8;
-  --line: #8fc49a;
-  --lamp: #2f7a4a;
-  --lamp-hot: #3a9159;
-  --lamp-ink: #f4fff7;
-  border-color: #6fbf88;
-  background: #d8f0df;
-  color: #12301c;
+  --ink: #f3fff6;
+  --ink-muted: #d5ecd9;
+  --ink-faint: #b7d9be;
+  --surface: #3d6427;
+  --surface-raised: #4a752e;
+  --line: #2f4f24;
+  --lamp: #c9e3cf;
+  --lamp-hot: #e8f7eb;
+  --lamp-ink: #1a3a20;
+  border-color: #2f4f24;
+  background: #456f2c;
+  color: #f3fff6;
 }
 
 .media-row.row-completed:hover {
-  border-color: #57a970;
-  background: #c5e8d0;
+  border-color: #243f1c;
+  background: #3d6427;
 }
 
 .ambient {
@@ -313,9 +313,29 @@ button.stat-chip:focus-visible {
   background: color-mix(in oklab, var(--vault-raised) 90%, transparent);
 }
 
-.media-row.row-completed:hover {
-  border-color: #57a970;
-  background: #c5e8d0;
+.item-notes {
+  width: 100%;
+  min-height: 2.75rem;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.45rem 0.6rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.item-notes-view {
+  width: 100%;
+  border: 1px dashed var(--line);
+  border-radius: 0.55rem;
+  background: color-mix(in oklab, var(--surface) 70%, transparent);
+  color: var(--ink-muted);
+  padding: 0.45rem 0.6rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  white-space: pre-wrap;
 }
 
 .library-row {
