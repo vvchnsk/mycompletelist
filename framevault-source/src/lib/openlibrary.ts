@@ -34,10 +34,7 @@ function mapDoc(doc: OpenLibraryDoc): SearchResult | null {
   const id = workIdFromKey(doc.key);
   if (!id || !doc.title?.trim()) return null;
   const authors = (doc.author_name ?? []).filter(Boolean);
-  const subtitle = [
-    authors.slice(0, 3).join(", "),
-    doc.publisher?.[0],
-  ]
+  const subtitle = [authors.slice(0, 3).join(", "), doc.publisher?.[0]]
     .filter(Boolean)
     .join(" · ");
   const pages =
@@ -59,6 +56,10 @@ function mapDoc(doc: OpenLibraryDoc): SearchResult | null {
   };
 }
 
+function isBrowser(): boolean {
+  return typeof window !== "undefined";
+}
+
 /** Open Library search — title, author, or combined (default). No API key. */
 export async function searchOpenLibrary(
   query: string,
@@ -78,11 +79,19 @@ export async function searchOpenLibrary(
   else if (field === "author") params.set("author", q);
   else params.set("q", q);
 
+  // Browsers forbid setting User-Agent; sending it can break the request in Firefox.
+  const headers: HeadersInit = { Accept: "application/json" };
+  if (!isBrowser()) {
+    (headers as Record<string, string>)["User-Agent"] = UA;
+  }
+
   const res = await fetch(
     `https://openlibrary.org/search.json?${params.toString()}`,
     {
-      headers: { Accept: "application/json", "User-Agent": UA },
+      headers,
       signal,
+      mode: "cors",
+      credentials: "omit",
     },
   );
   if (!res.ok) throw new Error(`Open Library ${res.status}`);

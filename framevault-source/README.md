@@ -5,6 +5,10 @@ Runs **on GitHub**: Actions syncs MAL/IMDb → Pages hosts the site. The full br
 
 **Book tags** (books only): паперова · електронна · аудіо. Media tags (only me / з Коханою) stay for film/anime/manga.
 
+### Optional: live film / TV search on Pages
+
+GitHub Pages has **no server API**. For live Films search, add repo secret **`OMDB_API_KEY`** (free at [omdbapi.com](https://www.omdbapi.com/apikey.aspx)). The Pages build also injects it as `NEXT_PUBLIC_OMDB_API_KEY` so the browser can call OMDb directly. TV series also fall back to **TVMaze** (no key). Without OMDb, Films stay on a small demo catalog (or Add manually / IMDb CSV sync).
+
 ---
 
 ## Step-by-step setup (from scratch)

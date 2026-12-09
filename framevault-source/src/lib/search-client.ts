@@ -1,12 +1,27 @@
 import { searchMockFilms } from "./mock-films";
 import { searchMockSeries } from "./mock-series";
+import { hasPublicOmdbKey, searchOmdbClient } from "./omdb-client";
 import { searchOpenLibrary } from "./openlibrary";
+import { assetPath } from "./synced";
+import { searchTvmazeClient } from "./tvmaze-client";
 import type { BookSearchField, MediaKind, SearchResult } from "./types";
 
 interface SearchResponse {
   results: SearchResult[];
   source?: string;
   message?: string;
+}
+
+/** GitHub Pages static export — API routes are not deployed. */
+function isStaticPagesHost(): boolean {
+  return Boolean((process.env.NEXT_PUBLIC_BASE_PATH || "").trim());
+}
+
+function apiSearchPath(kind: MediaKind): string {
+  if (kind === "film") return "films";
+  if (kind === "series") return "series";
+  if (kind === "book") return "books";
+  return kind;
 }
 
 async function searchAniListClient(
@@ -99,6 +114,26 @@ async function searchAniListClient(
   });
 }
 
+async function tryLocalApi(
+  kind: MediaKind,
+  query: string,
+  bookField: BookSearchField,
+): Promise<SearchResponse | null> {
+  // Static Pages has no Route Handlers — skip the guaranteed 404.
+  if (isStaticPagesHost()) return null;
+  try {
+    const qs = new URLSearchParams({ q: query });
+    if (kind === "book") qs.set("field", bookField);
+    const res = await fetch(
+      `${assetPath(`/api/search/${apiSearchPath(kind)}`)}?${qs.toString()}`,
+    );
+    if (res.ok) return (await res.json()) as SearchResponse;
+  } catch {
+    // fall through to browser providers
+  }
+  return null;
+}
+
 /** Prefer local API routes; fall back to browser-side providers for GitHub Pages. */
 export async function searchMedia(
   kind: MediaKind,
@@ -106,36 +141,9 @@ export async function searchMedia(
   options?: { bookField?: BookSearchField },
 ): Promise<SearchResponse> {
   const bookField = options?.bookField ?? "any";
-  const path =
-    kind === "film" ? "films" : kind === "series" ? "series" : kind;
-  try {
-    const qs = new URLSearchParams({ q: query });
-    if (kind === "book") qs.set("field", bookField);
-    const res = await fetch(`/api/search/${path}?${qs.toString()}`);
-    if (res.ok) {
-      return (await res.json()) as SearchResponse;
-    }
-  } catch {
-    // static / Pages build — no API routes
-  }
 
-  if (kind === "film") {
-    return {
-      results: searchMockFilms(query),
-      source: "demo",
-      message:
-        "Static mode: film search uses the demo catalog. Sync your IMDb CSV on GitHub for your real list.",
-    };
-  }
-
-  if (kind === "series") {
-    return {
-      results: searchMockSeries(query),
-      source: "demo",
-      message:
-        "Static mode: TV series search uses the demo catalog. Add manually or sync an IMDb CSV with series.",
-    };
-  }
+  const fromApi = await tryLocalApi(kind, query, bookField);
+  if (fromApi) return fromApi;
 
   if (kind === "book") {
     try {
@@ -143,21 +151,83 @@ export async function searchMedia(
       return {
         results,
         source: "openlibrary",
-        message:
-          bookField === "author"
+        message: results.length
+          ? bookField === "author"
             ? "Open Library · by author"
             : bookField === "title"
               ? "Open Library · by title"
-              : "Open Library · title & author",
+              : "Open Library · title & author"
+          : "No Open Library matches — try a fuller title/author (e.g. Гаррі Поттер).",
       };
     } catch (error) {
       return {
         results: [],
         source: "error",
         message:
-          error instanceof Error ? error.message : "Open Library search failed",
+          error instanceof Error
+            ? error.message
+            : "Open Library search failed",
       };
     }
+  }
+
+  if (kind === "film") {
+    if (hasPublicOmdbKey()) {
+      try {
+        const results = await searchOmdbClient(query, "film");
+        if (results.length) {
+          return {
+            results,
+            source: "omdb",
+            message: "Live film search via OMDb (IMDb data).",
+          };
+        }
+      } catch {
+        // fall through to demo
+      }
+    }
+    return {
+      results: searchMockFilms(query),
+      source: "demo",
+      message: hasPublicOmdbKey()
+        ? "No OMDb matches — showing demo catalog hits."
+        : "Static mode: film search uses the demo catalog. Add GitHub secret NEXT_PUBLIC_OMDB_API_KEY (free key from omdbapi.com) and re-run Actions for live film search. Or Add manually / sync IMDb CSV.",
+    };
+  }
+
+  if (kind === "series") {
+    if (hasPublicOmdbKey()) {
+      try {
+        const results = await searchOmdbClient(query, "series");
+        if (results.length) {
+          return {
+            results,
+            source: "omdb",
+            message: "Live TV search via OMDb (IMDb data).",
+          };
+        }
+      } catch {
+        // try TVMaze
+      }
+    }
+    try {
+      const results = await searchTvmazeClient(query);
+      if (results.length) {
+        return {
+          results,
+          source: "tvmaze",
+          message: "Live TV search via TVMaze (no API key).",
+        };
+      }
+    } catch {
+      // demo fallback
+    }
+    return {
+      results: searchMockSeries(query),
+      source: "demo",
+      message:
+        "No live TV matches — showing demo catalog. Try another title, Add manually, or sync an IMDb CSV.",
+    };
   }
 
   try {

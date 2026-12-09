@@ -75,6 +75,9 @@ jobs:
           GITHUB_PAGES: "true"
           BASE_PATH: /${{ github.event.repository.name }}
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+          # Optional: free key from https://www.omdbapi.com/apikey.aspx — enables live film/TV search in the browser on Pages.
+          NEXT_PUBLIC_OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
+          OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
         run: npm run build:pages
 
       - name: Upload Pages artifact

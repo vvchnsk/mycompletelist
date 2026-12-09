@@ -47,7 +47,11 @@ async function tvmazeCover(imdbId: string): Promise<string | undefined> {
   try {
     const res = await fetch(
       `https://api.tvmaze.com/lookup/shows?imdb=${encodeURIComponent(imdbId)}`,
-      { headers: { Accept: "application/json", "User-Agent": UA } },
+      {
+        headers: { Accept: "application/json" },
+        mode: "cors",
+        credentials: "omit",
+      },
     );
     if (!res.ok) return undefined;
     const data = (await res.json()) as {
@@ -120,7 +124,11 @@ export async function resolveCover(input: {
     try {
       const res = await fetch(
         `https://openlibrary.org/works/${input.id}.json`,
-        { headers: { Accept: "application/json", "User-Agent": UA } },
+        {
+          headers: { Accept: "application/json" },
+          mode: "cors",
+          credentials: "omit",
+        },
       );
       if (!res.ok) return undefined;
       const data = (await res.json()) as { covers?: number[] };
