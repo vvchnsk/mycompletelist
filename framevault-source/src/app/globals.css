@@ -297,6 +297,23 @@ button.stat-chip:focus-visible {
   border-color: transparent;
 }
 
+.media-row.row-completed .tag-chip {
+  color: #e8f7eb;
+  border-color: color-mix(in oklab, #e8f7eb 45%, transparent);
+  background: color-mix(in oklab, #1a3a20 35%, transparent);
+}
+
+.media-row.row-completed .tag-chip:hover {
+  color: #ffffff;
+  border-color: #e8f7eb;
+}
+
+.media-row.row-completed .tag-chip-on {
+  color: #1a3a20;
+  background: color-mix(in oklab, var(--vault-amber) 92%, white);
+  border-color: transparent;
+}
+
 .media-row {
   display: flex;
   align-items: center;

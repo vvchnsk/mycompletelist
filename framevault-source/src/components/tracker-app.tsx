@@ -1192,13 +1192,16 @@ export function TrackerApp({ view }: { view: AppView }) {
                             </Button>
                           </div>
                         </div>
-                      ) : item.notes ? (
-                        <p className="item-notes-view">{item.notes}</p>
-                      ) : canEdit ? (
-                        <p className="item-notes-view text-[var(--ink-faint)]">
-                          No comment yet — use Edit to add one.
+                      ) : (
+                        <p
+                          className={`item-notes-view ${item.notes ? "" : "text-[var(--ink-faint)]"}`}
+                        >
+                          {item.notes ||
+                            (canEdit
+                              ? "No comment yet — use Edit to add one."
+                              : "No comment yet.")}
                         </p>
-                      ) : null}
+                      )}
                     </div>
                     <div className="flex shrink-0 flex-col items-center gap-1">
                       {canEdit && (
