@@ -132,7 +132,10 @@ export function mergeLifetimeLibraries(
       ...(newerLocal ? item : {}),
       // Catalog titles from MAL/IMDb win so English MAL names refresh on sync.
       title:
-        existing.source === "mal" || existing.source === "imdb"
+        existing.source === "mal" ||
+        existing.source === "imdb" ||
+        existing.source === "openlibrary" ||
+        existing.source === "googlebooks"
           ? existing.title
           : newerLocal
             ? item.title

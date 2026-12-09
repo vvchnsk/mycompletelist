@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { searchGoogleBooks } from "@/lib/google-books-client";
 import { searchOpenLibrary } from "@/lib/openlibrary";
 import type { BookSearchField } from "@/lib/types";
 
@@ -16,8 +17,32 @@ export async function GET(request: Request) {
     return NextResponse.json({
       results: [],
       source: "none",
-      message: "Enter a book title or author to search Open Library.",
+      message: "Enter a book title or author to search.",
     });
+  }
+
+  const hasGoogle = Boolean(
+    (process.env.GOOGLE_BOOKS_API_KEY || process.env.NEXT_PUBLIC_GOOGLE_BOOKS_API_KEY || "").trim(),
+  );
+
+  if (hasGoogle) {
+    try {
+      const results = await searchGoogleBooks(q, field);
+      if (results.length) {
+        return NextResponse.json({
+          results,
+          source: "googlebooks",
+          message:
+            field === "author"
+              ? "Google Books · by author"
+              : field === "title"
+                ? "Google Books · by title"
+                : "Google Books · title & author",
+        });
+      }
+    } catch {
+      // fall through to Open Library
+    }
   }
 
   try {
@@ -40,7 +65,7 @@ export async function GET(request: Request) {
         message:
           error instanceof Error
             ? error.message
-            : "Open Library search failed",
+            : "Book search failed",
       },
       { status: 502 },
     );

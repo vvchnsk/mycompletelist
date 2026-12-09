@@ -1,5 +1,9 @@
 import { searchMockFilms } from "./mock-films";
 import { searchMockSeries } from "./mock-series";
+import {
+  hasPublicGoogleBooksKey,
+  searchGoogleBooks,
+} from "./google-books-client";
 import { hasPublicOmdbKey, searchOmdbClient } from "./omdb-client";
 import { searchOpenLibrary } from "./openlibrary";
 import { assetPath } from "./synced";
@@ -146,6 +150,25 @@ export async function searchMedia(
   if (fromApi) return fromApi;
 
   if (kind === "book") {
+    if (hasPublicGoogleBooksKey()) {
+      try {
+        const results = await searchGoogleBooks(query, bookField);
+        if (results.length) {
+          return {
+            results,
+            source: "googlebooks",
+            message:
+              bookField === "author"
+                ? "Google Books · by author"
+                : bookField === "title"
+                  ? "Google Books · by title"
+                  : "Google Books · title & author",
+          };
+        }
+      } catch {
+        // fall through to Open Library
+      }
+    }
     try {
       const results = await searchOpenLibrary(query, bookField);
       return {
@@ -157,7 +180,9 @@ export async function searchMedia(
             : bookField === "title"
               ? "Open Library · by title"
               : "Open Library · title & author"
-          : "No Open Library matches — try a fuller title/author (e.g. Гаррі Поттер).",
+          : hasPublicGoogleBooksKey()
+            ? "No Google Books / Open Library matches — try a fuller title/author."
+            : "No Open Library matches — try a fuller title/author (e.g. Гаррі Поттер). Add GOOGLE_BOOKS_API_KEY for Google Books.",
       };
     } catch (error) {
       return {
@@ -166,7 +191,7 @@ export async function searchMedia(
         message:
           error instanceof Error
             ? error.message
-            : "Open Library search failed",
+            : "Book search failed",
       };
     }
   }

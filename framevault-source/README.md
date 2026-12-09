@@ -9,6 +9,21 @@ Runs **on GitHub**: Actions syncs MAL/IMDb → Pages hosts the site. The full br
 
 GitHub Pages has **no server API**. For live Films search, add repo secret **`OMDB_API_KEY`** (free at [omdbapi.com](https://www.omdbapi.com/apikey.aspx)). The Pages build also injects it as `NEXT_PUBLIC_OMDB_API_KEY` so the browser can call OMDb directly. TV series also fall back to **TVMaze** (no key). Without OMDb, Films stay on a small demo catalog (or Add manually / IMDb CSV sync).
 
+### Optional: Google Books (alongside Open Library)
+
+Books always work via **Open Library** (no key). To prefer **Google Books** when searching:
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/) → create/select a project.
+2. **APIs & Services** → **Library** → enable **Books API**.
+3. **Credentials** → **Create credentials** → **API key**.
+4. Restrict the key: Application restrictions → **HTTP referrers** → add  
+   `https://vvchnsk.github.io/*` and `https://vvchnsk.github.io/mycompletelist/*`  
+   API restrictions → **Books API** only.
+5. GitHub repo → **Settings** → **Secrets and variables** → **Actions** → secret name **`GOOGLE_BOOKS_API_KEY`** (paste the key value there — never in chat).
+6. Re-run workflow **Sync accounts & GitHub Pages**.
+
+The build injects it as `NEXT_PUBLIC_GOOGLE_BOOKS_API_KEY` for the static site. With the key present, book search tries Google Books first, then Open Library.
+
 ---
 
 ## Step-by-step setup (from scratch)

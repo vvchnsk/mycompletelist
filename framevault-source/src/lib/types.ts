@@ -56,7 +56,8 @@ export type ItemSource =
   | "local"
   | "demo"
   | "search"
-  | "openlibrary";
+  | "openlibrary"
+  | "googlebooks";
 
 export interface LibraryItem extends SearchResult {
   status: WatchStatus;

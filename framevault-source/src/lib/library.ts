@@ -48,8 +48,12 @@ export function upsertItem(
               : undefined,
             source:
               result.kind === "book"
-                ? i.source === "openlibrary" || !i.source
-                  ? "openlibrary"
+                ? i.source === "openlibrary" ||
+                  i.source === "googlebooks" ||
+                  !i.source
+                  ? result.id.startsWith("gb-")
+                    ? "googlebooks"
+                    : "openlibrary"
                   : i.source
                 : (i.source ?? "local"),
             updatedAt: now,
@@ -61,7 +65,12 @@ export function upsertItem(
     {
       ...result,
       status,
-      source: result.kind === "book" ? "openlibrary" : "local",
+      source:
+        result.kind === "book"
+          ? result.id.startsWith("gb-")
+            ? "googlebooks"
+            : "openlibrary"
+          : "local",
       progressCurrent: supportsProgress(result.kind) ? 0 : undefined,
       progressTotal: supportsProgress(result.kind)
         ? result.progressTotal
