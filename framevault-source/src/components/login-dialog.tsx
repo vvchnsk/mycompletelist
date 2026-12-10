@@ -55,7 +55,7 @@ export function LoginControls({
         <p className="mt-1">
           Add GitHub secrets <code className="text-[var(--ink)]">VAULT_USERNAME</code>,{" "}
           <code className="text-[var(--ink)]">VAULT_PASSWORD</code>, and (for Export →
-          GitHub) <code className="text-[var(--ink)]">GITHUB_PUSH_TOKEN</code>, then
+          GitHub) <code className="text-[var(--ink)]">BACKUP_PUSH_TOKEN</code>, then
           re-run the Actions workflow. Only that login can edit.
         </p>
       </div>

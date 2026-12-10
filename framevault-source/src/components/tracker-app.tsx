@@ -456,7 +456,7 @@ export function TrackerApp({ view }: { view: AppView }) {
         return;
       }
       setGithubNote(
-        "Downloaded a local JSON copy. To save to GitHub: add Actions secret GITHUB_PUSH_TOKEN (Contents: Write on this repo), re-run Sync accounts & GitHub Pages, then log in again and Export.",
+        "Downloaded a local JSON copy. To save to GitHub: add Actions secret BACKUP_PUSH_TOKEN (Contents: Write on this repo), re-run Sync accounts & GitHub Pages, then log in again and Export.",
       );
       return;
     }
@@ -648,7 +648,7 @@ export function TrackerApp({ view }: { view: AppView }) {
                         );
                       } else {
                         setGithubNote(
-                          "Logged in. Export GitHub unlock failed — re-check GITHUB_PUSH_TOKEN secret / re-run Actions.",
+                          "Logged in. Export GitHub unlock failed — re-check BACKUP_PUSH_TOKEN secret / re-run Actions.",
                         );
                       }
                     }
@@ -774,7 +774,7 @@ export function TrackerApp({ view }: { view: AppView }) {
               <p className="mx-auto max-w-xl text-center text-xs text-[var(--ink-faint)]">
                 {hasEncryptedPushCredential(authConfig)
                   ? "Tip: log in on this tab (or unlock when Export asks) so Export can write to GitHub without pasting a PAT."
-                  : "One-time setup: add Actions secret GITHUB_PUSH_TOKEN (fine-grained PAT, Contents: Write on this repo), re-run the workflow, then log in and Export."}
+                  : "One-time setup: add Actions secret BACKUP_PUSH_TOKEN (fine-grained PAT, Contents: Write on this repo), re-run the workflow, then log in and Export."}
               </p>
             )}
           </div>

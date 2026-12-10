@@ -3,7 +3,7 @@
 Personal shelf for **your** IMDb films, **your** MyAnimeList anime/manga, and **books** (Open Library / optional Google Books).  
 Runs **on GitHub**: Actions syncs MAL/IMDb into `library.json`, writes a **dated daily backup** (`data/backups/library-YYYY-MM-DD.json`), uploads a workflow artifact, and deploys Pages — all with the default `GITHUB_TOKEN`.
 
-**Cross-device:** log in → **Export to GitHub** commits this browser’s full vault (`library.json` + dated backup). Other devices use **Reload sync**. One-time setup: Actions secret `GITHUB_PUSH_TOKEN` (encrypted into the site with your vault password — you do **not** paste a PAT in the UI after that).
+**Cross-device:** log in → **Export to GitHub** commits this browser’s full vault (`library.json` + dated backup). Other devices use **Reload sync**. One-time setup: Actions secret `BACKUP_PUSH_TOKEN` (encrypted into the site with your vault password — you do **not** paste a PAT in the UI after that).
 
 **Book tags** (books only): паперова · електронна · аудіо. Media tags (only me / з Коханою) stay for film/anime/manga.
 
@@ -63,12 +63,12 @@ Anyone can **view** a public Pages site. Edits are locked until **you** set a lo
 2. Add:
    - `VAULT_USERNAME` — your private login (e.g. `whoop`)
    - `VAULT_PASSWORD` — a strong password only you know
-   - `GITHUB_PUSH_TOKEN` — fine-grained PAT with **Contents: Read and Write** on **this repo only** (enables **Export to GitHub** after login; never paste it in chat)
+   - `BACKUP_PUSH_TOKEN` — fine-grained PAT with **Contents: Read and Write** on **this repo only** (enables **Export to GitHub** after login; never paste it in chat). Name cannot start with `GITHUB_` — Actions reserves that prefix.
 3. Re-run **Sync accounts & GitHub Pages**
 
-The build writes a password **hash** into `auth.json` (never the raw password). If `GITHUB_PUSH_TOKEN` is set, it is **encrypted** with your vault password and stored alongside the hash — plaintext never ships to Pages. Use **Log in to edit** on any device; then **Export to GitHub** merges this browser’s vault into the repo.
+The build writes a password **hash** into `auth.json` (never the raw password). If `BACKUP_PUSH_TOKEN` is set, it is **encrypted** with your vault password and stored alongside the hash — plaintext never ships to Pages. Use **Log in to edit** on any device; then **Export to GitHub** merges this browser’s vault into the repo.
 
-If vault username/password secrets are missing, **nobody** can edit (including you) until you add them. Without `GITHUB_PUSH_TOKEN`, Export still downloads a local JSON file but cannot commit to GitHub.
+If vault username/password secrets are missing, **nobody** can edit (including you) until you add them. Without `BACKUP_PUSH_TOKEN`, Export still downloads a local JSON file but cannot commit to GitHub.
 
 ### 4. Connect your MyAnimeList account
 

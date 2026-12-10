@@ -4,10 +4,12 @@
  * Hash = SHA-256(username + "\\n" + password + "\\n" + salt)
  * Never writes the raw password.
  *
- * Optional GITHUB_PUSH_TOKEN (fine-grained PAT, Contents: Read/Write on this
- * repo) is AES-256-GCM encrypted with a key derived from the vault password
- * and stored as `push` — never as plaintext. After login, the browser decrypts
- * it so Export can commit library.json without pasting a PAT each time.
+ * Optional BACKUP_PUSH_TOKEN (or legacy GITHUB_PUSH_TOKEN) — fine-grained PAT,
+ * Contents: Read/Write on this repo — is AES-256-GCM encrypted with a key
+ * derived from the vault password and stored as `push` — never as plaintext.
+ * After login, the browser decrypts it so Export can commit library.json
+ * without pasting a PAT each time. (Actions forbids secret names starting
+ * with GITHUB_.)
  */
 import {
   createCipheriv,
@@ -23,7 +25,11 @@ const outPath = join(root, "public", "data", "auth.json");
 
 const username = (process.env.VAULT_USERNAME || "").trim();
 const password = process.env.VAULT_PASSWORD || "";
-const pushToken = (process.env.GITHUB_PUSH_TOKEN || "").trim();
+const pushToken = (
+  process.env.BACKUP_PUSH_TOKEN ||
+  process.env.GITHUB_PUSH_TOKEN ||
+  ""
+).trim();
 
 if (!username || !password) {
   console.log(
@@ -71,10 +77,12 @@ if (pushToken) {
     tag: tag.toString("hex"),
     ct: ciphertext.toString("hex"),
   };
-  console.log("Auth: encrypted GITHUB_PUSH_TOKEN into auth.json (Export → GitHub).");
+  console.log(
+    "Auth: encrypted BACKUP_PUSH_TOKEN into auth.json (Export → GitHub).",
+  );
 } else {
   console.log(
-    "Auth: GITHUB_PUSH_TOKEN not set — Export will download locally only until you add that secret.",
+    "Auth: BACKUP_PUSH_TOKEN not set — Export will download locally only until you add that secret.",
   );
 }
 

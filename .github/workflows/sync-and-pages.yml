@@ -86,6 +86,8 @@ jobs:
           # Fine-grained PAT (Contents: Read and Write on this repo). Encrypted into
           # auth.json with the vault password — never baked as plaintext. Enables
           # Export after login without pasting a PAT in the browser.
+          # Name cannot start with GITHUB_ (Actions reserved); prefer BACKUP_PUSH_TOKEN.
+          BACKUP_PUSH_TOKEN: ${{ secrets.BACKUP_PUSH_TOKEN }}
           GITHUB_PUSH_TOKEN: ${{ secrets.GITHUB_PUSH_TOKEN }}
         run: node scripts/write-auth-config.mjs
 

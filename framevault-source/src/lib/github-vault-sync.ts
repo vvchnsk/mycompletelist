@@ -98,7 +98,7 @@ function decodeBase64Utf8(b64: string): string {
 
 /**
  * Merge this browser's collection into GitHub library.json + dated backup.
- * Token: session unlock from vault login (GITHUB_PUSH_TOKEN secret) or optional pasted PAT.
+ * Token: session unlock from vault login (BACKUP_PUSH_TOKEN secret) or optional pasted PAT.
  */
 export async function pushLibraryToGithub(
   items: LibraryItem[],
@@ -109,7 +109,7 @@ export async function pushLibraryToGithub(
     return {
       pushed: false,
       message:
-        "GitHub write not unlocked. Log in again (to decrypt Export credentials), or add Actions secret GITHUB_PUSH_TOKEN and re-run the workflow.",
+        "GitHub write not unlocked. Log in again (to decrypt Export credentials), or add Actions secret BACKUP_PUSH_TOKEN and re-run the workflow.",
     };
   }
   if (!options?.force && !githubPushDueToday()) {
