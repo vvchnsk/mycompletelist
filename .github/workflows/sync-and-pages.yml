@@ -49,20 +49,35 @@ jobs:
           OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
         run: node scripts/sync-accounts.mjs
 
-      - name: Commit synced library + daily backup (best effort)
+      - name: Commit synced library + dated backup (GITHUB_TOKEN)
         working-directory: .
         continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add framevault-source/public/data/library.json framevault-source/data/backups framevault-source/public/data/backups || true
+          # sync-accounts.mjs writes library.json + data/backups/library-YYYY-MM-DD.json
+          git add \
+            framevault-source/public/data/library.json \
+            framevault-source/data/backups \
+            framevault-source/public/data/backups || true
           if git diff --staged --quiet; then
-            echo "No library/backup changes"
+            echo "No library/backup changes to commit"
           else
             # [skip ci] avoids a second workflow that cancels/races this Pages deploy.
-            git commit -m "chore: sync library and save daily backup [skip ci]"
+            git commit -m "chore: sync library + Actions daily backup [skip ci]"
             git push origin HEAD:${{ github.ref_name }}
           fi
+
+      - name: Upload library backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: library-backup-${{ github.run_id }}
+          path: |
+            framevault-source/public/data/library.json
+            framevault-source/data/backups/library-*.json
+            framevault-source/data/backups/index.json
+          retention-days: 90
+          if-no-files-found: warn
 
       - name: Write vault login hash (VAULT_USERNAME + VAULT_PASSWORD)
         env:

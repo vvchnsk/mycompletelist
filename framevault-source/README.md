@@ -1,7 +1,9 @@
 # Моя колекція (Framevault)
 
-Personal shelf for **your** IMDb films, **your** MyAnimeList anime/manga, and **books** from Open Library (search by title or author).  
-Runs **on GitHub**: Actions syncs MAL/IMDb → Pages hosts the site. The full browser collection (including books, notes, tags) can **auto-save to GitHub once per day** when you paste a fine-grained PAT (Contents: Write) in the Vault UI — token stays in localStorage only.
+Personal shelf for **your** IMDb films, **your** MyAnimeList anime/manga, and **books** (Open Library / optional Google Books).  
+Runs **on GitHub**: Actions syncs MAL/IMDb into `library.json`, writes a **dated daily backup** (`data/backups/library-YYYY-MM-DD.json`), uploads a workflow artifact, and deploys Pages — all with the default `GITHUB_TOKEN`. **No browser PAT required** for automatic backup.
+
+Browser-only edits (books you add on the site, tags, notes, local scores) stay in that browser until you **Export** JSON or optionally **Push to repo** (advanced, needs a PAT).
 
 **Book tags** (books only): паперова · електронна · аудіо. Media tags (only me / з Коханою) stay for film/anime/manga.
 
@@ -137,10 +139,11 @@ What it does:
 
 - Pulls **your** MAL username’s anime + manga
 - Imports **your** `data/imdb/ratings.csv` films
-- Writes `public/data/library.json`
+- Writes `public/data/library.json` (lifetime vault on GitHub)
+- Saves a **dated backup** under `data/backups/library-YYYY-MM-DD.json` (+ public mirror) and uploads an Actions **artifact** (90-day retention)
 - Builds the static site and publishes to GitHub Pages
 
-It also runs on a daily schedule, and when you push changes under `data/`.
+It also runs on a **daily schedule** (~08:00 and ~20:00 Europe/Kyiv), and when you push to `main`.
 
 ---
 
@@ -172,10 +175,18 @@ On the site you should see:
 | New IMDb ratings | Re-export CSV → replace `data/imdb/ratings.csv` → push (or run workflow) |
 | Switch MAL user | Change `MAL_USERNAME` (or `data/accounts.json`) → run workflow |
 
-Local edits in the browser (status/rating/episode progress/tags) stay on that device until you Export JSON; they merge with the next sync.
+### What is backed up automatically vs only in the browser
+
+| Data | Automatic GitHub backup (Actions) | Needs this browser |
+| --- | --- | --- |
+| MAL anime/manga + IMDb CSV films/TV already in `library.json` | Yes — every scheduled/manual workflow | No |
+| Dated `library-YYYY-MM-DD.json` + Actions artifact | Yes | No |
+| Books / tags / notes / scores you only changed in the site | No (not on the server yet) | Yes — **Export**, or optional **Push to repo** |
+
+Switching browsers is fine for anything already in the GitHub vault: open the Pages site and **Reload sync**. Local-only edits on another machine are not there until you Export/Import or Push.
 
 **Manual add:** use **Add manually** for anything not on your synced MAL/IMDb lists (including TV series).  
-**Progress:** TV series, anime, and manga show a MAL-style bar and `7/31` counters (episodes or chapters). Synced MAL progress is imported when available; you can edit it anytime. IMDb CSV rows typed as TV series import as **TV series** with episode tracking.  
+**Progress:** TV series, anime, manga, and books show progress counters. Synced MAL progress is imported when available; you can edit it anytime. IMDb CSV rows typed as TV series import as **TV series** with episode tracking.  
 **Covers:** IMDb CSV has no posters — sync looks them up automatically. The browser also fills missing covers after load.
 
 ### 8. Lifetime vault (not a 90-day window)
@@ -191,8 +202,9 @@ Daily copies are dated archives of that vault — they are **not** an expiry pol
 
 | Where | What |
 | --- | --- |
-| **Vault (`library.json` + browser)** | Permanent list of every title ever imported/added |
-| **Daily copies** | Once-per-day snapshot you can download; GitHub keeps `data/backups/library-YYYY-MM-DD.json` with no auto-delete |
+| **Vault (`library.json`)** | Permanent list on GitHub of every title ever synced/pushed |
+| **Actions daily backup** | `data/backups/library-YYYY-MM-DD.json` + workflow artifact (no browser PAT) |
+| **Browser Export / Daily copy** | Snapshot of *this* browser’s vault (includes local-only books/tags) |
 
 ---
 

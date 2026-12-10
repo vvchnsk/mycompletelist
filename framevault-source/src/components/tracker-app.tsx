@@ -53,7 +53,6 @@ import {
   type DailyBackup,
 } from "@/lib/daily-backup";
 import {
-  githubPushDueToday,
   loadGithubToken,
   pushLibraryToGithub,
   saveGithubToken,
@@ -219,34 +218,6 @@ export function TrackerApp({ view }: { view: AppView }) {
       if (backups[0]?.date) setSelectedBackupDate(backups[0].date);
     });
   }, [library, hydrated]);
-
-  useEffect(() => {
-    if (!hydrated || !canEdit || !library.length) return;
-    if (!loadGithubToken() || !githubPushDueToday()) return;
-    let cancelled = false;
-    void (async () => {
-      setGithubBusy(true);
-      try {
-        const result = await pushLibraryToGithub(library);
-        if (!cancelled) setGithubNote(result.message);
-      } catch (error) {
-        if (!cancelled) {
-          setGithubNote(
-            error instanceof Error
-              ? error.message
-              : "GitHub daily save failed",
-          );
-        }
-      } finally {
-        if (!cancelled) setGithubBusy(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-    // Intentionally once after hydrate when due — not on every library edit.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, canEdit]);
 
   // Progressive cover fill once after hydrate (sync also enriches on GitHub Actions).
   useEffect(() => {
@@ -696,17 +667,6 @@ export function TrackerApp({ view }: { view: AppView }) {
                   <Upload className="size-4" />
                   Import
                 </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void saveCollectionToGithub(true)}
-                  disabled={!canEdit || githubBusy || !library.length}
-                  className="border-[var(--line)] bg-[var(--surface)]"
-                  title="Merge this collection into library.json on GitHub"
-                >
-                  <Upload className="size-4" />
-                  {githubBusy ? "Saving…" : "Save to GitHub"}
-                </Button>
                 <input
                   ref={fileRef}
                   type="file"
@@ -721,37 +681,60 @@ export function TrackerApp({ view }: { view: AppView }) {
               </div>
             )}
             {view === "vault" && canEdit && (
-              <div className="mx-auto flex w-full max-w-xl flex-col gap-2 sm:flex-row sm:items-center">
-                <Input
-                  type="password"
-                  value={githubTokenDraft}
-                  onChange={(e) => setGithubTokenDraft(e.target.value)}
-                  placeholder={
-                    loadGithubToken()
-                      ? "GitHub token saved locally — paste to replace"
-                      : "GitHub PAT (Contents: Write) for daily auto-save"
-                  }
-                  className="h-9 border-[var(--line)] bg-[var(--surface)]"
-                  aria-label="GitHub personal access token"
-                />
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className="shrink-0 border-[var(--line)] bg-[var(--surface)]"
-                  onClick={() => {
-                    saveGithubToken(githubTokenDraft);
-                    setGithubTokenDraft("");
-                    setGithubNote(
-                      githubTokenDraft.trim()
-                        ? "GitHub token saved in this browser only. Daily auto-save runs when the vault is open."
-                        : "GitHub token cleared.",
-                    );
-                  }}
-                >
-                  Save token
-                </Button>
-              </div>
+              <details className="mx-auto w-full max-w-xl rounded-md border border-[var(--line)] bg-[var(--surface)]/60 px-3 py-2 text-sm text-[var(--ink-faint)]">
+                <summary className="cursor-pointer select-none text-[var(--ink)]">
+                  Optional: merge this browser’s vault into the GitHub repo
+                </summary>
+                <p className="mt-2 leading-relaxed">
+                  Daily backup of the repo vault already runs on GitHub Actions
+                  (no token). Use this only to push books/tags/notes from{" "}
+                  <em>this</em> browser into <code>library.json</code>. Prefer{" "}
+                  <strong>Export</strong> for a local file copy.
+                </p>
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <Input
+                    type="password"
+                    value={githubTokenDraft}
+                    onChange={(e) => setGithubTokenDraft(e.target.value)}
+                    placeholder={
+                      loadGithubToken()
+                        ? "Token saved in this browser — paste to replace"
+                        : "Fine-grained PAT (Contents: Write) — optional"
+                    }
+                    className="h-9 border-[var(--line)] bg-[var(--surface)]"
+                    aria-label="Optional GitHub personal access token"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="shrink-0 border-[var(--line)] bg-[var(--surface)]"
+                    onClick={() => {
+                      saveGithubToken(githubTokenDraft);
+                      setGithubTokenDraft("");
+                      setGithubNote(
+                        githubTokenDraft.trim()
+                          ? "Token saved in this browser only. Use “Push to repo” when you want to merge."
+                          : "GitHub token cleared.",
+                      );
+                    }}
+                  >
+                    Save token
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="shrink-0 border-[var(--line)] bg-[var(--surface)]"
+                    onClick={() => void saveCollectionToGithub(true)}
+                    disabled={githubBusy || !library.length}
+                    title="Merge this browser collection into library.json on GitHub"
+                  >
+                    <Upload className="size-4" />
+                    {githubBusy ? "Pushing…" : "Push to repo"}
+                  </Button>
+                </div>
+              </details>
             )}
           </div>
 
@@ -1457,7 +1440,7 @@ export function TrackerApp({ view }: { view: AppView }) {
 
       <footer className="relative border-t border-[var(--line)]">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-sm text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p>Моя колекція · daily GitHub backup · GitHub Pages</p>
+          <p>Моя колекція · Actions daily backup · GitHub Pages</p>
           <p>MAL + IMDb ratings via API/CSV · your scores & tags stay local</p>
         </div>
       </footer>

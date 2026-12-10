@@ -86,10 +86,10 @@ function decodeBase64Utf8(b64: string): string {
 }
 
 /**
- * Merge local collection into GitHub library.json and commit.
- * Also writes today's dated backup under data/backups + public mirror.
- * Requires a fine-grained PAT with Contents: Read and Write on this repo.
- * Token stays in localStorage only — never committed.
+ * Optional: merge this browser's collection into GitHub library.json.
+ * Daily backups of the repo vault run on Actions with GITHUB_TOKEN — no PAT needed.
+ * Use this only to push browser-only titles (books, tags, notes) into the repo.
+ * Requires a fine-grained PAT with Contents: Read and Write. Token stays in localStorage.
  */
 export async function pushLibraryToGithub(
   items: LibraryItem[],
@@ -100,7 +100,7 @@ export async function pushLibraryToGithub(
     return {
       pushed: false,
       message:
-        "Set a GitHub token (Contents: Write) to auto-save the collection to the repo daily.",
+        "Optional: paste a GitHub token (Contents: Write) only if you want to merge this browser’s vault into the repo. Daily backup already runs on GitHub Actions.",
     };
   }
   if (!options?.force && !githubPushDueToday()) {
