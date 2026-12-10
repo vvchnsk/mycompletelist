@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-10T09:58:51.424Z",
+  "syncedAt": "2026-12-10T10:09:40.531Z",
   "accounts": {
     "malUsername": "WhoopShoop",
     "imdbCsv": "data/imdb/ratings.csv"
@@ -8428,7 +8428,7 @@
       "kind": "manga",
       "title": "Gokurakugai",
       "year": "2022",
-      "image": "https://cdn.myanimelist.net/images/manga/2/271134.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/2/271134.webp",
       "score": 7.64,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/147874",
@@ -8462,7 +8462,7 @@
       "kind": "manga",
       "title": "GTO: Great Teacher Onizuka",
       "year": "1996",
-      "image": "https://cdn.myanimelist.net/images/manga/2/172982.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/2/172982.jpg",
       "score": 8.86,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/336",
@@ -8553,7 +8553,7 @@
       "kind": "manga",
       "title": "Lucifer and the Biscuit Hammer",
       "year": "2005",
-      "image": "https://cdn.myanimelist.net/images/manga/3/56421.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/3/56421.webp",
       "score": 8.31,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/10552",
@@ -8566,7 +8566,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:06.061Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "26",
@@ -8592,7 +8595,7 @@
       "kind": "manga",
       "title": "The Drifting Classroom",
       "year": "1972",
-      "image": "https://cdn.myanimelist.net/images/manga/2/196492.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/2/196492.jpg",
       "score": 7.42,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/970",
@@ -8610,7 +8613,7 @@
       "kind": "manga",
       "title": "Alice in Borderland",
       "year": "2010",
-      "image": "https://cdn.myanimelist.net/images/manga/3/137237.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/3/137237.webp",
       "score": 8.38,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/33031",
@@ -8646,7 +8649,7 @@
       "kind": "manga",
       "title": "Judge",
       "year": "2010",
-      "image": "https://cdn.myanimelist.net/images/manga/3/184476.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/3/184476.jpg",
       "score": 7.01,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/17915",
@@ -8664,7 +8667,7 @@
       "kind": "manga",
       "title": "Jujutsu Kaisen",
       "year": "2018",
-      "image": "https://cdn.myanimelist.net/images/manga/3/210341.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/3/210341.jpg",
       "score": 8.17,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/113138",
@@ -8694,14 +8697,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:06.061Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "72025",
       "kind": "manga",
       "title": "Kengan Ashura",
       "year": "2012",
-      "image": "https://cdn.myanimelist.net/images/manga/1/210808.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/1/210808.webp",
       "score": 8.25,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/72025",
@@ -8719,7 +8725,7 @@
       "kind": "manga",
       "title": "Demon Slayer: Kimetsu no Yaiba",
       "year": "2016",
-      "image": "https://cdn.myanimelist.net/images/manga/3/179023.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/3/179023.webp",
       "score": 8.09,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/96792",
@@ -8737,7 +8743,7 @@
       "kind": "manga",
       "title": "Kingdom",
       "year": "2006",
-      "image": "https://cdn.myanimelist.net/images/manga/2/171872.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/2/171872.jpg",
       "score": 9.02,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/16765",
@@ -8767,14 +8773,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:06.061Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "932",
       "kind": "manga",
       "title": "Ichi the Killer",
       "year": "1998",
-      "image": "https://cdn.myanimelist.net/images/manga/3/174206.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/3/174206.jpg",
       "score": 7.62,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/932",
@@ -8809,7 +8818,7 @@
       "kind": "manga",
       "title": "Liar Game",
       "year": "2005",
-      "image": "https://cdn.myanimelist.net/images/manga/2/149018.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/2/149018.webp",
       "score": 8.23,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/1649",
@@ -8827,7 +8836,7 @@
       "kind": "manga",
       "title": "Witches",
       "year": "2003",
-      "image": "https://cdn.myanimelist.net/images/manga/2/252544.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/2/252544.jpg",
       "score": 7.24,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/2139",
@@ -8846,7 +8855,7 @@
       "kind": "manga",
       "title": "Maoh: Juvenile Remix",
       "year": "2007",
-      "image": "https://cdn.myanimelist.net/images/manga/2/186620.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/2/186620.webp",
       "score": 7.68,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/10169",
@@ -8882,7 +8891,7 @@
       "kind": "manga",
       "title": "Future Diary",
       "year": "2006",
-      "image": "https://cdn.myanimelist.net/images/manga/3/306882.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/3/306882.webp",
       "score": 7.63,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/584",
@@ -8913,14 +8922,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:06.061Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "11",
       "kind": "manga",
       "title": "Naruto",
       "year": "1999",
-      "image": "https://cdn.myanimelist.net/images/manga/3/249658.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/3/249658.jpg",
       "score": 8.09,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/11",
@@ -8933,14 +8945,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:06.061Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "13290",
       "kind": "manga",
       "title": "No Longer Human",
       "year": "2009",
-      "image": "https://cdn.myanimelist.net/images/manga/3/166769.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/3/166769.jpg",
       "score": 7.95,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/13290",
@@ -8958,7 +8973,7 @@
       "kind": "manga",
       "title": "No Longer Human",
       "year": "2017",
-      "image": "https://cdn.myanimelist.net/images/manga/2/260361.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/2/260361.jpg",
       "score": 7.85,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/106609",
@@ -8976,7 +8991,7 @@
       "kind": "manga",
       "title": "Noragami: Stray God",
       "year": "2010",
-      "image": "https://cdn.myanimelist.net/images/manga/3/161911.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/3/161911.webp",
       "score": 8.35,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/24692",
@@ -9013,7 +9028,7 @@
       "kind": "manga",
       "title": "One-Punch Man",
       "year": "2012",
-      "image": "https://cdn.myanimelist.net/images/manga/3/80661.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/3/80661.webp",
       "score": 8.68,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/44347",
@@ -9098,7 +9113,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:06.061Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "136",
@@ -9123,7 +9141,7 @@
       "kind": "manga",
       "title": "Battlefront of the Great Powers",
       "year": "2023",
-      "image": "https://cdn.myanimelist.net/images/manga/1/302795.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/1/302795.webp",
       "score": 6.59,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/170333",
@@ -9140,7 +9158,7 @@
       "kind": "manga",
       "title": "ReLIFE",
       "year": "2013",
-      "image": "https://cdn.myanimelist.net/images/manga/2/171573.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/2/171573.webp",
       "score": 8.63,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/78523",
@@ -9214,7 +9232,7 @@
       "kind": "manga",
       "title": "Secret",
       "year": "2013",
-      "image": "https://cdn.myanimelist.net/images/manga/2/150380.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/2/150380.webp",
       "score": 6.3,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/69407",
@@ -9250,7 +9268,7 @@
       "kind": "manga",
       "title": "Attack on Titan",
       "year": "2009",
-      "image": "https://cdn.myanimelist.net/images/manga/2/37846.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/2/37846.webp",
       "score": 8.56,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/23390",
@@ -9304,7 +9322,7 @@
       "kind": "manga",
       "title": "Spirit Circle",
       "year": "2012",
-      "image": "https://cdn.myanimelist.net/images/manga/2/161198.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/2/161198.webp",
       "score": 8.49,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/38071",
@@ -9357,7 +9375,7 @@
       "kind": "manga",
       "title": "Tokyo Ghoul",
       "year": "2011",
-      "image": "https://cdn.myanimelist.net/images/manga/3/114037.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/3/114037.jpg",
       "score": 8.56,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/33327",
@@ -9370,7 +9388,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:06.061Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "703",
@@ -9395,7 +9416,7 @@
       "kind": "manga",
       "title": "Tsubasa: RESERVoir CHRoNiCLE",
       "year": "2003",
-      "image": "https://cdn.myanimelist.net/images/manga/1/272410.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/1/272410.webp",
       "score": 8.3,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/9",
@@ -9413,7 +9434,7 @@
       "kind": "manga",
       "title": "Vagabond",
       "year": "1998",
-      "image": "https://cdn.myanimelist.net/images/manga/1/259070.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/1/259070.webp",
       "score": 9.27,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/656",
@@ -9431,7 +9452,7 @@
       "kind": "manga",
       "title": "The Promised Neverland",
       "year": "2016",
-      "image": "https://cdn.myanimelist.net/images/manga/3/186922.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/3/186922.jpg",
       "score": 8.14,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/100128",
@@ -9467,7 +9488,7 @@
       "kind": "manga",
       "title": "20th Century Boys",
       "year": "1999",
-      "image": "https://cdn.myanimelist.net/images/manga/5/260006.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/5/260006.webp",
       "score": 8.93,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/3",
@@ -9485,7 +9506,7 @@
       "kind": "manga",
       "title": "Air Gear",
       "year": "2002",
-      "image": "https://cdn.myanimelist.net/images/manga/1/167489.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/1/167489.webp",
       "score": 7.79,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/74",
@@ -9516,14 +9537,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:06.060Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "24098",
       "kind": "manga",
       "title": "Another",
       "year": "2010",
-      "image": "https://cdn.myanimelist.net/images/manga/2/159693.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/2/159693.webp",
       "score": 7.61,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/24098",
@@ -9536,7 +9560,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:06.060Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "39883",
@@ -9561,7 +9588,7 @@
       "kind": "manga",
       "title": "Blue Exorcist",
       "year": "2009",
-      "image": "https://cdn.myanimelist.net/images/manga/2/188810.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/2/188810.jpg",
       "score": 7.86,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/13492",
@@ -9596,7 +9623,7 @@
       "kind": "manga",
       "title": "Bakuman。",
       "year": "2008",
-      "image": "https://cdn.myanimelist.net/images/manga/1/208974.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/1/208974.webp",
       "score": 8.36,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/9711",
@@ -9650,7 +9677,7 @@
       "kind": "manga",
       "title": "Beelzebub",
       "year": "2009",
-      "image": "https://cdn.myanimelist.net/images/manga/3/188942.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/3/188942.jpg",
       "score": 8.12,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/10010",
@@ -9663,14 +9690,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:06.060Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "2",
       "kind": "manga",
       "title": "Berserk",
       "year": "1989",
-      "image": "https://cdn.myanimelist.net/images/manga/1/157897.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/1/157897.webp",
       "score": 9.46,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/2",
@@ -9705,7 +9735,7 @@
       "kind": "manga",
       "title": "Bleach",
       "year": "2001",
-      "image": "https://cdn.myanimelist.net/images/manga/3/180031.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/3/180031.jpg",
       "score": 7.93,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/12",
@@ -9718,14 +9748,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:06.060Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "75989",
       "kind": "manga",
       "title": "My Hero Academia",
       "year": "2014",
-      "image": "https://cdn.myanimelist.net/images/manga/1/209370.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/1/209370.jpg",
       "score": 7.94,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/75989",
@@ -9743,7 +9776,7 @@
       "kind": "manga",
       "title": "Chainsaw Man",
       "year": "2018",
-      "image": "https://cdn.myanimelist.net/images/manga/3/216464.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/3/216464.jpg",
       "score": 8.61,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/116778",
@@ -9864,7 +9897,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:06.060Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "3986",
@@ -9889,7 +9925,7 @@
       "kind": "manga",
       "title": "Death Note",
       "year": "2003",
-      "image": "https://cdn.myanimelist.net/images/manga/1/258245.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/1/258245.jpg",
       "score": 8.68,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/21",
@@ -9902,14 +9938,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:06.060Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "13748",
       "kind": "manga",
       "title": "Defense Devil",
       "year": "2009",
-      "image": "https://cdn.myanimelist.net/images/manga/2/56407.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/2/56407.webp",
       "score": 7.57,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/13748",
@@ -9945,7 +9984,7 @@
       "kind": "manga",
       "title": "Doubt",
       "year": "2007",
-      "image": "https://cdn.myanimelist.net/images/manga/1/196163.jpg",
+      "image": "https://cdn.myanimelist.net/images/manga/1/196163.webp",
       "score": 7.02,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/5293",
@@ -9958,7 +9997,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:06.060Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "42",
@@ -9978,7 +10020,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:06.060Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "731",
@@ -10021,7 +10066,7 @@
       "kind": "manga",
       "title": "Fairy Tail",
       "year": "2006",
-      "image": "https://cdn.myanimelist.net/images/manga/3/198604.webp",
+      "image": "https://cdn.myanimelist.net/images/manga/3/198604.jpg",
       "score": 7.55,
       "subtitle": "manga",
       "url": "https://myanimelist.net/manga/598",
@@ -10041,7 +10086,7 @@
       "kind": "anime",
       "title": "Trigun",
       "year": "1998",
-      "image": "https://cdn.myanimelist.net/images/anime/1130/120002.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1130/120002.jpg",
       "score": 8.22,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/6",
@@ -10077,7 +10122,7 @@
       "kind": "anime",
       "title": "To Be Hero",
       "year": "2016",
-      "image": "https://cdn.myanimelist.net/images/anime/3/89871.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/3/89871.jpg",
       "score": 6.91,
       "subtitle": "ona",
       "url": "https://myanimelist.net/anime/34009",
@@ -10090,14 +10135,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.931Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "37920",
       "kind": "anime",
       "title": "How clumsy you are, Miss Ueno.",
       "year": "2019",
-      "image": "https://cdn.myanimelist.net/images/anime/1874/111374.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1874/111374.jpg",
       "score": 6.55,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/37920",
@@ -10110,14 +10158,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.931Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "46095",
       "kind": "anime",
       "title": "Vivy -Fluorite Eye's Song-",
       "year": "2021",
-      "image": "https://cdn.myanimelist.net/images/anime/1551/128960.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/1551/128960.webp",
       "score": 8.37,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/46095",
@@ -10135,7 +10186,7 @@
       "kind": "anime",
       "title": "Wind Breaker",
       "year": "2024",
-      "image": "https://cdn.myanimelist.net/images/anime/1438/141816.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1438/141816.jpg",
       "score": 7.7,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/54900",
@@ -10166,7 +10217,11 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.931Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ],
+      "notes": "шик, блєск\nчекаємо продовження"
     },
     {
       "id": "23283",
@@ -10186,14 +10241,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.931Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "54112",
       "kind": "anime",
       "title": "Zom 100: Bucket List of the Dead",
       "year": "2023",
-      "image": "https://cdn.myanimelist.net/images/anime/1384/136408.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/1384/136408.webp",
       "score": 7.68,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/54112",
@@ -10206,7 +10264,11 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.931Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ],
+      "notes": "легке, непогане, чекаємо продовження"
     },
     {
       "id": "58934",
@@ -10242,14 +10304,18 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ],
+      "notes": "чотко, класно\nможна передивитись"
     },
     {
       "id": "32182",
       "kind": "anime",
       "title": "Mob Psycho 100",
       "year": "2016",
-      "image": "https://cdn.myanimelist.net/images/anime/8/80356.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/8/80356.webp",
       "score": 8.49,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/32182",
@@ -10262,7 +10328,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "323",
@@ -10282,7 +10351,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "20",
@@ -10302,14 +10374,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ]
     },
     {
       "id": "1735",
       "kind": "anime",
       "title": "Naruto Shippuden",
       "year": "2007",
-      "image": "https://cdn.myanimelist.net/images/anime/1565/111305.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1565/111305.jpg",
       "score": 8.29,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/1735",
@@ -10322,14 +10397,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ]
     },
     {
       "id": "19815",
       "kind": "anime",
       "title": "No Game, No Life",
       "year": "2014",
-      "image": "https://cdn.myanimelist.net/images/anime/1074/111944.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1074/111944.jpg",
       "score": 8.03,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/19815",
@@ -10342,14 +10420,18 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ],
+      "notes": "ну таке, хуйня для лоліконщіков"
     },
     {
       "id": "20507",
       "kind": "anime",
       "title": "Noragami",
       "year": "2014",
-      "image": "https://cdn.myanimelist.net/images/anime/1886/128266.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1886/128266.jpg",
       "score": 7.94,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/20507",
@@ -10382,7 +10464,11 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ],
+      "notes": "Шикарне"
     },
     {
       "id": "21",
@@ -10421,14 +10507,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ]
     },
     {
       "id": "34134",
       "kind": "anime",
       "title": "One-Punch Man Season 2",
       "year": "2019",
-      "image": "https://cdn.myanimelist.net/images/anime/1247/122044.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1247/122044.jpg",
       "score": 7.52,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/34134",
@@ -10441,7 +10530,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ]
     },
     {
       "id": "52299",
@@ -10461,7 +10553,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "58567",
@@ -10481,14 +10576,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "8769",
       "kind": "anime",
       "title": "OreImo",
       "year": "2010",
-      "image": "https://cdn.myanimelist.net/images/anime/1508/129576.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/1508/129576.webp",
       "score": 6.92,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/8769",
@@ -10501,14 +10599,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "32013",
       "kind": "anime",
       "title": "Please Tell Me! Galko-chan",
       "year": "2016",
-      "image": "https://cdn.myanimelist.net/images/anime/3/77845.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/3/77845.webp",
       "score": 7,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/32013",
@@ -10521,14 +10622,18 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ],
+      "notes": "хуйня"
     },
     {
       "id": "29803",
       "kind": "anime",
       "title": "Overlord",
       "year": "2015",
-      "image": "https://cdn.myanimelist.net/images/anime/1945/136600.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/1945/136600.webp",
       "score": 7.89,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/29803",
@@ -10541,7 +10646,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "437",
@@ -10561,7 +10669,11 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov",
+        "only_me"
+      ]
     },
     {
       "id": "35737",
@@ -10581,14 +10693,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ]
     },
     {
       "id": "13601",
       "kind": "anime",
       "title": "Psycho-Pass",
       "year": "2012",
-      "image": "https://cdn.myanimelist.net/images/anime/1314/142015.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/1314/142015.webp",
       "score": 8.32,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/13601",
@@ -10601,14 +10716,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "6675",
       "kind": "anime",
       "title": "Redline",
       "year": "2009",
-      "image": "https://cdn.myanimelist.net/images/anime/12/28553.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/12/28553.webp",
       "score": 8.29,
       "subtitle": "movie",
       "url": "https://myanimelist.net/anime/6675",
@@ -10621,7 +10739,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "58939",
@@ -10641,14 +10762,17 @@
       "updatedAt": "2026-12-10T09:58:51.336Z",
       "removedFromSource": false,
       "rating": 8,
-      "progressCurrent": 11
+      "progressCurrent": 11,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "32542",
       "kind": "anime",
       "title": "Haven't You Heard? I'm Sakamoto",
       "year": "2016",
-      "image": "https://cdn.myanimelist.net/images/anime/4/79468.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/4/79468.jpg",
       "score": 7.53,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/32542",
@@ -10661,14 +10785,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "114",
       "kind": "anime",
       "title": "Cromartie High School",
       "year": "2003",
-      "image": "https://cdn.myanimelist.net/images/anime/1782/130913.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1782/130913.jpg",
       "score": 7.88,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/114",
@@ -10681,7 +10808,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "199",
@@ -10701,7 +10831,11 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov",
+        "only_me"
+      ]
     },
     {
       "id": "16498",
@@ -10721,14 +10855,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "18397",
       "kind": "anime",
       "title": "Attack on Titan OAD",
       "year": "2013",
-      "image": "https://cdn.myanimelist.net/images/anime/9/59221.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/9/59221.jpg",
       "score": 7.9,
       "subtitle": "ova",
       "url": "https://myanimelist.net/anime/18397",
@@ -10741,7 +10878,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "25777",
@@ -10761,14 +10901,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "35760",
       "kind": "anime",
       "title": "Attack on Titan Season 3",
       "year": "2018",
-      "image": "https://cdn.myanimelist.net/images/anime/1173/92110.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/1173/92110.webp",
       "score": 8.65,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/35760",
@@ -10781,14 +10924,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "38524",
       "kind": "anime",
       "title": "Attack on Titan Season 3 Part 2",
       "year": "2019",
-      "image": "https://cdn.myanimelist.net/images/anime/1517/100633.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/1517/100633.webp",
       "score": 9.06,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/38524",
@@ -10801,14 +10947,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "25781",
       "kind": "anime",
       "title": "Attack on Titan: No Regrets",
       "year": "2014",
-      "image": "https://cdn.myanimelist.net/images/anime/8/69497.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/8/69497.jpg",
       "score": 8.42,
       "subtitle": "ova",
       "url": "https://myanimelist.net/anime/25781",
@@ -10821,7 +10970,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "36106",
@@ -10841,14 +10993,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "31374",
       "kind": "anime",
       "title": "Attack on Titan: Junior High",
       "year": "2015",
-      "image": "https://cdn.myanimelist.net/images/anime/3/75467.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/3/75467.webp",
       "score": 7.22,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/31374",
@@ -10861,14 +11016,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "3588",
       "kind": "anime",
       "title": "Soul Eater",
       "year": "2008",
-      "image": "https://cdn.myanimelist.net/images/anime/1071/149486.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1071/149486.jpg",
       "score": 7.86,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/3588",
@@ -10886,7 +11044,7 @@
       "kind": "anime",
       "title": "Sword Art Online",
       "year": "2012",
-      "image": "https://cdn.myanimelist.net/images/anime/11/39717.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/11/39717.webp",
       "score": 7.23,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/11757",
@@ -10899,14 +11057,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "32093",
       "kind": "anime",
       "title": "Tanaka-kun is Always Listless",
       "year": "2016",
-      "image": "https://cdn.myanimelist.net/images/anime/1189/111994.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1189/111994.jpg",
       "score": 7.79,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/32093",
@@ -10919,7 +11080,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "5005",
@@ -10939,7 +11103,11 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ],
+      "notes": "супер клас, можна передивитись"
     },
     {
       "id": "6582",
@@ -10959,14 +11127,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.814Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "61159",
       "kind": "anime",
       "title": "Tojima Wants to Be a Kamen Rider",
       "year": "2025",
-      "image": "https://cdn.myanimelist.net/images/anime/1455/152139.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/1455/152139.webp",
       "score": 7.74,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/61159",
@@ -10984,7 +11155,7 @@
       "kind": "anime",
       "title": "86 Eighty-Six",
       "year": "2021",
-      "image": "https://cdn.myanimelist.net/images/anime/1987/117507.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1987/117507.jpg",
       "score": 8.36,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/41457",
@@ -11034,7 +11205,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "37985",
@@ -11054,14 +11228,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "38815",
       "kind": "anime",
       "title": "Aggretsuko: We Wish You a Metal Christmas",
       "year": "2018",
-      "image": "https://cdn.myanimelist.net/images/anime/1435/97291.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1435/97291.jpg",
       "score": 7.23,
       "subtitle": "ona",
       "url": "https://myanimelist.net/anime/38815",
@@ -11074,7 +11251,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "22199",
@@ -11094,7 +11274,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "47",
@@ -11114,7 +11297,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "35015",
@@ -11134,14 +11320,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "6347",
       "kind": "anime",
       "title": "Baka & Test: Summon the Beasts",
       "year": "2010",
-      "image": "https://cdn.myanimelist.net/images/anime/3/50389.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/3/50389.jpg",
       "score": 7.49,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/6347",
@@ -11154,7 +11343,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "8516",
@@ -11174,14 +11366,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "32664",
       "kind": "anime",
       "title": "Bananya",
       "year": "2016",
-      "image": "https://cdn.myanimelist.net/images/anime/11/80200.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/11/80200.webp",
       "score": 6.76,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/32664",
@@ -11194,14 +11389,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "40228",
       "kind": "anime",
       "title": "Bananya and the Curious Bunch",
       "year": "2019",
-      "image": "https://cdn.myanimelist.net/images/anime/1449/102481.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1449/102481.jpg",
       "score": 6.61,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/40228",
@@ -11214,7 +11412,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "40935",
@@ -11234,7 +11435,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ]
     },
     {
       "id": "889",
@@ -11254,14 +11458,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "4901",
       "kind": "anime",
       "title": "Black Lagoon: Roberta's Blood Trail",
       "year": "2010",
-      "image": "https://cdn.myanimelist.net/images/anime/8/75529.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/8/75529.webp",
       "score": 8.03,
       "subtitle": "ova",
       "url": "https://myanimelist.net/anime/4901",
@@ -11274,14 +11481,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "1519",
       "kind": "anime",
       "title": "Black Lagoon: The Second Barrage",
       "year": "2006",
-      "image": "https://cdn.myanimelist.net/images/anime/1701/152849.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1701/152849.jpg",
       "score": 8.18,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/1519",
@@ -11294,7 +11504,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "269",
@@ -11334,7 +11547,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ]
     },
     {
       "id": "42310",
@@ -11354,14 +11570,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ]
     },
     {
       "id": "57334",
       "kind": "anime",
       "title": "Dan Da Dan",
       "year": "2024",
-      "image": "https://cdn.myanimelist.net/images/anime/1584/143719.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1584/143719.jpg",
       "score": 8.37,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/57334",
@@ -11374,14 +11593,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ]
     },
     {
       "id": "60543",
       "kind": "anime",
       "title": "Dan Da Dan Season 2",
       "year": "2025",
-      "image": "https://cdn.myanimelist.net/images/anime/1721/149001.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/1721/149001.webp",
       "score": 8.36,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/60543",
@@ -11401,7 +11623,7 @@
       "kind": "anime",
       "title": "I Can't Understand What My Husband Is Saying",
       "year": "2014",
-      "image": "https://cdn.myanimelist.net/images/anime/7/75287.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/7/75287.jpg",
       "score": 7.26,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/26349",
@@ -11414,14 +11636,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "29067",
       "kind": "anime",
       "title": "I Can't Understand What My Husband Is Saying: 2nd Thread",
       "year": "2015",
-      "image": "https://cdn.myanimelist.net/images/anime/9/73595.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/9/73595.jpg",
       "score": 7.3,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/29067",
@@ -11434,7 +11659,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "11843",
@@ -11454,7 +11682,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "1535",
@@ -11474,14 +11705,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "28223",
       "kind": "anime",
       "title": "Death Parade",
       "year": "2015",
-      "image": "https://cdn.myanimelist.net/images/anime/5/71553.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/5/71553.webp",
       "score": 8.13,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/28223",
@@ -11499,7 +11733,7 @@
       "kind": "anime",
       "title": "Durarara!!",
       "year": "2010",
-      "image": "https://cdn.myanimelist.net/images/anime/10/71772.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/10/71772.jpg",
       "score": 8.08,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/6746",
@@ -11512,7 +11746,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "226",
@@ -11532,7 +11769,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "22043",
@@ -11552,7 +11792,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "5114",
@@ -11572,14 +11815,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "59062",
       "kind": "anime",
       "title": "Gachiakuta",
       "year": "2025",
-      "image": "https://cdn.myanimelist.net/images/anime/1682/150432.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/1682/150432.webp",
       "score": 8.2,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/59062",
@@ -11592,14 +11838,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ]
     },
     {
       "id": "2775",
       "kind": "anime",
       "title": "Genocyber",
       "year": "1994",
-      "image": "https://cdn.myanimelist.net/images/anime/2/3751.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/2/3751.webp",
       "score": 5.85,
       "subtitle": "ova",
       "url": "https://myanimelist.net/anime/2775",
@@ -11648,7 +11897,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "48707",
@@ -11668,7 +11920,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "53148",
@@ -11688,7 +11943,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "37105",
@@ -11708,7 +11966,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "267",
@@ -11764,7 +12025,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "777",
@@ -11784,7 +12048,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "28825",
@@ -11804,14 +12071,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "36296",
       "kind": "anime",
       "title": "Hinamatsuri",
       "year": "2018",
-      "image": "https://cdn.myanimelist.net/images/anime/1580/93526.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1580/93526.jpg",
       "score": 8.11,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/36296",
@@ -11842,7 +12112,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "12413",
@@ -11880,7 +12153,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ]
     },
     {
       "id": "48561",
@@ -11900,14 +12176,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ]
     },
     {
       "id": "51009",
       "kind": "anime",
       "title": "Jujutsu Kaisen Season 2",
       "year": "2023",
-      "image": "https://cdn.myanimelist.net/images/anime/1792/138022.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1792/138022.jpg",
       "score": 8.68,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/51009",
@@ -11920,14 +12199,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ]
     },
     {
       "id": "57658",
       "kind": "anime",
       "title": "Jujutsu Kaisen: The Culling Game Part 1",
       "year": "2026",
-      "image": "https://cdn.myanimelist.net/images/anime/1659/154920.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1659/154920.jpg",
       "score": 8.57,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/57658",
@@ -11940,7 +12222,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ]
     },
     {
       "id": "52588",
@@ -11960,7 +12245,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ]
     },
     {
       "id": "59177",
@@ -11980,7 +12268,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ]
     },
     {
       "id": "34825",
@@ -12000,14 +12291,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "18679",
       "kind": "anime",
       "title": "Kill la Kill",
       "year": "2013",
-      "image": "https://cdn.myanimelist.net/images/anime/1464/111943.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1464/111943.jpg",
       "score": 8.02,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/18679",
@@ -12038,7 +12332,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ]
     },
     {
       "id": "22535",
@@ -12058,7 +12355,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "43",
@@ -12078,7 +12378,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "54617",
@@ -12098,7 +12401,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "39196",
@@ -12118,7 +12424,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "41402",
@@ -12138,14 +12447,17 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ]
     },
     {
       "id": "40496",
       "kind": "anime",
       "title": "The Misfit of Demon King Academy",
       "year": "2020",
-      "image": "https://cdn.myanimelist.net/images/anime/1126/108573.jpg",
+      "image": "https://cdn.myanimelist.net/images/anime/1126/108573.webp",
       "score": 7.29,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/40496",
@@ -12165,7 +12477,7 @@
       "kind": "anime",
       "title": "Mashle: Magic and Muscles",
       "year": "2023",
-      "image": "https://cdn.myanimelist.net/images/anime/1218/135107.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1218/135107.jpg",
       "score": 7.6,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/52211",
@@ -12178,7 +12490,10 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-28T14:50:05.813Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ]
     },
     {
       "id": "64459",
@@ -12198,14 +12513,18 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-30T10:40:43.442Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "with_liubov"
+      ],
+      "notes": "Шик, блєск\nчекаємо 2 сезон, якшо буде\nЄ манга далі за аніме"
     },
     {
       "id": "60285",
       "kind": "anime",
       "title": "Sakamoto Days Part 2",
       "year": "2025",
-      "image": "https://cdn.myanimelist.net/images/anime/1758/148719.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/1758/148719.jpg",
       "score": 7.9,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/60285",
@@ -12218,14 +12537,18 @@
       "account": "WhoopShoop",
       "addedAt": "2026-11-30T17:58:21.594Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ],
+      "notes": "Ну піде, але гірше за мангу"
     },
     {
       "id": "1726",
       "kind": "anime",
       "title": "Devil May Cry",
       "year": "2007",
-      "image": "https://cdn.myanimelist.net/images/anime/4/26417.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/4/26417.jpg",
       "score": 6.96,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/1726",
@@ -12238,14 +12561,18 @@
       "account": "WhoopShoop",
       "addedAt": "2026-12-05T00:43:00.115Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ],
+      "notes": "Музика +\nМожна ставити на фон, але в цілому таке собі"
     },
     {
       "id": "198",
       "kind": "anime",
       "title": "Speed Grapher",
       "year": "2005",
-      "image": "https://cdn.myanimelist.net/images/anime/13/12343.webp",
+      "image": "https://cdn.myanimelist.net/images/anime/13/12343.jpg",
       "score": 7.3,
       "subtitle": "tv",
       "url": "https://myanimelist.net/anime/198",
@@ -12258,7 +12585,8 @@
       "account": "WhoopShoop",
       "addedAt": "2026-12-08T17:30:37.197Z",
       "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false
+      "removedFromSource": false,
+      "notes": "Музика дуже гуд\n\"Тебе самозахистити?\""
     },
     {
       "id": "tt1375666",
@@ -12274,7 +12602,8 @@
       "account": "sample",
       "addedAt": "2026-11-28T10:58:58.266Z",
       "updatedAt": "2026-11-28T10:58:58.266Z",
-      "image": "https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_SX300.jpg"
+      "image": "https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_SX300.jpg",
+      "removedFromSource": false
     },
     {
       "id": "52991",
@@ -12289,7 +12618,10 @@
       "source": "demo",
       "account": "sample",
       "addedAt": "2026-11-28T10:58:58.266Z",
-      "updatedAt": "2026-11-28T10:58:58.266Z"
+      "updatedAt": "2026-11-28T10:58:58.266Z",
+      "progressUnit": "episodes",
+      "removedFromSource": false,
+      "image": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx189513-1R9Sryve0K53.png"
     }
   ]
 }
