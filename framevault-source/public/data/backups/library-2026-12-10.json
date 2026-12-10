@@ -1,11 +1,71 @@
 {
-  "syncedAt": "2026-12-10T10:09:40.531Z",
+  "syncedAt": "2026-12-10T10:12:29.633Z",
   "accounts": {
     "malUsername": "WhoopShoop",
     "imdbCsv": "data/imdb/ratings.csv"
   },
-  "count": 691,
+  "count": 694,
   "items": [
+    {
+      "id": "manual-1796897535944-lchplk",
+      "kind": "anime",
+      "title": "Jujutsu Kaisen - 4 season",
+      "subtitle": "Очікую виходу",
+      "status": "waiting_release",
+      "source": "local",
+      "progressCurrent": 0,
+      "progressUnit": "episodes",
+      "addedAt": "2026-12-10T10:12:15.944Z",
+      "updatedAt": "2026-12-10T10:12:15.944Z"
+    },
+    {
+      "id": "manual-1796897427378-m4isy5",
+      "kind": "anime",
+      "title": "Ніч дурнів 2 сезон",
+      "subtitle": "Очікую виходу",
+      "status": "waiting_release",
+      "source": "local",
+      "progressCurrent": 0,
+      "progressUnit": "episodes",
+      "addedAt": "2026-12-10T10:10:27.378Z",
+      "updatedAt": "2026-12-10T10:11:28.244Z"
+    },
+    {
+      "id": "manual-1796897447694-xz4k8s",
+      "kind": "anime",
+      "title": "Kaiju No8 - 3 сезон",
+      "subtitle": "Очікую виходу",
+      "status": "waiting_release",
+      "source": "local",
+      "progressCurrent": 0,
+      "progressUnit": "episodes",
+      "addedAt": "2026-12-10T10:10:47.694Z",
+      "updatedAt": "2026-12-10T10:10:47.694Z"
+    },
+    {
+      "id": "198",
+      "kind": "anime",
+      "title": "Speed Grapher",
+      "year": "2005",
+      "image": "https://cdn.myanimelist.net/images/anime/13/12343.jpg",
+      "score": 7.3,
+      "subtitle": "tv",
+      "url": "https://myanimelist.net/anime/198",
+      "status": "watching",
+      "rating": 8,
+      "progressCurrent": 12,
+      "progressTotal": 24,
+      "progressUnit": "episodes",
+      "source": "mal",
+      "account": "WhoopShoop",
+      "addedAt": "2026-12-08T17:30:37.197Z",
+      "updatedAt": "2026-12-10T10:09:59.328Z",
+      "removedFromSource": false,
+      "notes": "Музика дуже гуд\n\"Тебе самозахистити?\"",
+      "tags": [
+        "only_me"
+      ]
+    },
     {
       "id": "tt13616990",
       "kind": "series",
@@ -12566,27 +12626,6 @@
         "only_me"
       ],
       "notes": "Музика +\nМожна ставити на фон, але в цілому таке собі"
-    },
-    {
-      "id": "198",
-      "kind": "anime",
-      "title": "Speed Grapher",
-      "year": "2005",
-      "image": "https://cdn.myanimelist.net/images/anime/13/12343.jpg",
-      "score": 7.3,
-      "subtitle": "tv",
-      "url": "https://myanimelist.net/anime/198",
-      "status": "watching",
-      "rating": 8,
-      "progressCurrent": 12,
-      "progressTotal": 24,
-      "progressUnit": "episodes",
-      "source": "mal",
-      "account": "WhoopShoop",
-      "addedAt": "2026-12-08T17:30:37.197Z",
-      "updatedAt": "2026-12-10T09:58:51.336Z",
-      "removedFromSource": false,
-      "notes": "Музика дуже гуд\n\"Тебе самозахистити?\""
     },
     {
       "id": "tt1375666",
