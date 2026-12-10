@@ -24,7 +24,8 @@ export function LoginControls({
 }: {
   config: AuthConfig | null;
   session: AuthSession | null;
-  onLogin: (session: AuthSession) => void;
+  /** Password is passed only to unlock encrypted Export→GitHub credentials; not stored. */
+  onLogin: (session: AuthSession, password: string) => void | Promise<void>;
   onLogout: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -52,9 +53,10 @@ export function LoginControls({
       <div className="max-w-sm rounded-lg border border-[var(--lamp)]/40 bg-[var(--surface)] px-3 py-2 text-left text-xs text-[var(--ink-muted)]">
         <p className="font-medium text-[var(--lamp)]">Edits locked</p>
         <p className="mt-1">
-          Add GitHub secrets <code className="text-[var(--ink)]">VAULT_USERNAME</code>{" "}
-          and <code className="text-[var(--ink)]">VAULT_PASSWORD</code>, then re-run
-          the Actions workflow. Only that login can edit.
+          Add GitHub secrets <code className="text-[var(--ink)]">VAULT_USERNAME</code>,{" "}
+          <code className="text-[var(--ink)]">VAULT_PASSWORD</code>, and (for Export →
+          GitHub) <code className="text-[var(--ink)]">GITHUB_PUSH_TOKEN</code>, then
+          re-run the Actions workflow. Only that login can edit.
         </p>
       </div>
     );
@@ -71,7 +73,7 @@ export function LoginControls({
         setError("Wrong login or password.");
         return;
       }
-      onLogin(next);
+      await onLogin(next, password);
       setPassword("");
       setOpen(false);
     } finally {

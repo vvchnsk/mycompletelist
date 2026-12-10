@@ -79,10 +79,14 @@ jobs:
           retention-days: 90
           if-no-files-found: warn
 
-      - name: Write vault login hash (VAULT_USERNAME + VAULT_PASSWORD)
+      - name: Write vault login + optional Export→GitHub credentials
         env:
           VAULT_USERNAME: ${{ secrets.VAULT_USERNAME }}
           VAULT_PASSWORD: ${{ secrets.VAULT_PASSWORD }}
+          # Fine-grained PAT (Contents: Read and Write on this repo). Encrypted into
+          # auth.json with the vault password — never baked as plaintext. Enables
+          # Export after login without pasting a PAT in the browser.
+          GITHUB_PUSH_TOKEN: ${{ secrets.GITHUB_PUSH_TOKEN }}
         run: node scripts/write-auth-config.mjs
 
       - name: Build static site for GitHub Pages

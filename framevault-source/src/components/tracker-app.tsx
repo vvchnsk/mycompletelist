@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
 import {
   ArrowUpDown,
   CalendarDays,
@@ -25,15 +32,27 @@ import { countActiveByKind } from "@/lib/vault-stats";
 import {
   clearSession,
   fetchAuthConfig,
+  hasEncryptedPushCredential,
   loadSession,
+  loadSessionPushToken,
   saveSession,
+  saveSessionPushToken,
   sessionMatchesConfig,
+  unlockPushCredential,
   type AuthConfig,
   type AuthSession,
 } from "@/lib/auth";
 import { supportsProgress } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -53,9 +72,8 @@ import {
   type DailyBackup,
 } from "@/lib/daily-backup";
 import {
-  loadGithubToken,
   pushLibraryToGithub,
-  saveGithubToken,
+  resolveWriteToken,
 } from "@/lib/github-vault-sync";
 import { ManualAddDialog } from "@/components/manual-add-dialog";
 import { ProgressControl } from "@/components/progress-control";
@@ -135,9 +153,13 @@ export function TrackerApp({ view }: { view: AppView }) {
   const [searchMessage, setSearchMessage] = useState<string | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
-  const [githubTokenDraft, setGithubTokenDraft] = useState("");
   const [githubNote, setGithubNote] = useState<string | null>(null);
   const [githubBusy, setGithubBusy] = useState(false);
+  const [exportUnlockOpen, setExportUnlockOpen] = useState(false);
+  const [exportUnlockPassword, setExportUnlockPassword] = useState("");
+  const [exportUnlockError, setExportUnlockError] = useState<string | null>(
+    null,
+  );
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [tagFilter, setTagFilter] = useState<TagFilter>("all");
@@ -404,7 +426,7 @@ export function TrackerApp({ view }: { view: AppView }) {
     return library.some((i) => i.id === result.id && i.kind === result.kind);
   }
 
-  function downloadBackup() {
+  function downloadLocalExportCopy() {
     const blob = new Blob([exportLibraryJson(library)], {
       type: "application/json",
     });
@@ -414,6 +436,71 @@ export function TrackerApp({ view }: { view: AppView }) {
     a.download = `framevault-library-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  async function exportVaultToGithub(tokenOverride?: string) {
+    if (!requireEdit()) return;
+    if (!library.length) return;
+
+    downloadLocalExportCopy();
+
+    const token = resolveWriteToken(tokenOverride);
+    if (!token) {
+      if (hasEncryptedPushCredential(authConfig)) {
+        setExportUnlockError(null);
+        setExportUnlockPassword("");
+        setExportUnlockOpen(true);
+        setGithubNote(
+          "Enter your vault password once to unlock GitHub Export for this browser tab.",
+        );
+        return;
+      }
+      setGithubNote(
+        "Downloaded a local JSON copy. To save to GitHub: add Actions secret GITHUB_PUSH_TOKEN (Contents: Write on this repo), re-run Sync accounts & GitHub Pages, then log in again and Export.",
+      );
+      return;
+    }
+
+    setGithubBusy(true);
+    setGithubNote(null);
+    try {
+      const result = await pushLibraryToGithub(library, {
+        force: true,
+        token,
+      });
+      setGithubNote(
+        result.pushed
+          ? result.message
+          : `${result.message} (local JSON file still downloaded.)`,
+      );
+    } catch (error) {
+      setGithubNote(
+        error instanceof Error
+          ? `${error.message} — local JSON file still downloaded.`
+          : "GitHub export failed — local JSON file still downloaded.",
+      );
+    } finally {
+      setGithubBusy(false);
+    }
+  }
+
+  async function confirmExportUnlock(e: FormEvent) {
+    e.preventDefault();
+    if (!authConfig || !session) return;
+    setExportUnlockError(null);
+    const unlocked = await unlockPushCredential(
+      authConfig,
+      session.username,
+      exportUnlockPassword,
+    );
+    if (!unlocked) {
+      setExportUnlockError("Wrong password, or Export credentials missing.");
+      return;
+    }
+    saveSessionPushToken(unlocked);
+    setExportUnlockOpen(false);
+    setExportUnlockPassword("");
+    await exportVaultToGithub(unlocked);
   }
 
   function downloadSelectedDaily() {
@@ -510,22 +597,6 @@ export function TrackerApp({ view }: { view: AppView }) {
     },
   ];
 
-  async function saveCollectionToGithub(force = false) {
-    if (!requireEdit()) return;
-    setGithubBusy(true);
-    setGithubNote(null);
-    try {
-      const result = await pushLibraryToGithub(library, { force });
-      setGithubNote(result.message);
-    } catch (error) {
-      setGithubNote(
-        error instanceof Error ? error.message : "GitHub save failed",
-      );
-    } finally {
-      setGithubBusy(false);
-    }
-  }
-
   return (
     <div className="relative min-h-full">
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
@@ -560,15 +631,33 @@ export function TrackerApp({ view }: { view: AppView }) {
                 <LoginControls
                   config={authConfig}
                   session={session}
-                  onLogin={(next) => {
+                  onLogin={async (next, password) => {
                     saveSession(next);
                     setSession(next);
                     setSearchError(null);
+                    if (authConfig && hasEncryptedPushCredential(authConfig)) {
+                      const pushToken = await unlockPushCredential(
+                        authConfig,
+                        next.username,
+                        password,
+                      );
+                      if (pushToken) {
+                        saveSessionPushToken(pushToken);
+                        setGithubNote(
+                          "Logged in — Export will save this vault to GitHub.",
+                        );
+                      } else {
+                        setGithubNote(
+                          "Logged in. Export GitHub unlock failed — re-check GITHUB_PUSH_TOKEN secret / re-run Actions.",
+                        );
+                      }
+                    }
                   }}
                   onLogout={() => {
                     clearSession();
                     setSession(null);
                     setEditingKey(null);
+                    setGithubNote(null);
                   }}
                 />
               )}
@@ -650,12 +739,13 @@ export function TrackerApp({ view }: { view: AppView }) {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={downloadBackup}
-                  disabled={!library.length}
+                  onClick={() => void exportVaultToGithub()}
+                  disabled={!canEdit || githubBusy || !library.length}
                   className="border-[var(--line)] bg-[var(--surface)]"
+                  title="Download JSON and commit this vault to GitHub (library.json + dated backup)"
                 >
-                  <Download className="size-4" />
-                  Export
+                  <Upload className="size-4" />
+                  {githubBusy ? "Exporting…" : "Export to GitHub"}
                 </Button>
                 <Button
                   variant="outline"
@@ -680,63 +770,59 @@ export function TrackerApp({ view }: { view: AppView }) {
                 />
               </div>
             )}
-            {view === "vault" && canEdit && (
-              <details className="mx-auto w-full max-w-xl rounded-md border border-[var(--line)] bg-[var(--surface)]/60 px-3 py-2 text-sm text-[var(--ink-faint)]">
-                <summary className="cursor-pointer select-none text-[var(--ink)]">
-                  Optional: merge this browser’s vault into the GitHub repo
-                </summary>
-                <p className="mt-2 leading-relaxed">
-                  Daily backup of the repo vault already runs on GitHub Actions
-                  (no token). Use this only to push books/tags/notes from{" "}
-                  <em>this</em> browser into <code>library.json</code>. Prefer{" "}
-                  <strong>Export</strong> for a local file copy.
-                </p>
-                <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
-                  <Input
-                    type="password"
-                    value={githubTokenDraft}
-                    onChange={(e) => setGithubTokenDraft(e.target.value)}
-                    placeholder={
-                      loadGithubToken()
-                        ? "Token saved in this browser — paste to replace"
-                        : "Fine-grained PAT (Contents: Write) — optional"
-                    }
-                    className="h-9 border-[var(--line)] bg-[var(--surface)]"
-                    aria-label="Optional GitHub personal access token"
-                  />
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="shrink-0 border-[var(--line)] bg-[var(--surface)]"
-                    onClick={() => {
-                      saveGithubToken(githubTokenDraft);
-                      setGithubTokenDraft("");
-                      setGithubNote(
-                        githubTokenDraft.trim()
-                          ? "Token saved in this browser only. Use “Push to repo” when you want to merge."
-                          : "GitHub token cleared.",
-                      );
-                    }}
-                  >
-                    Save token
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="shrink-0 border-[var(--line)] bg-[var(--surface)]"
-                    onClick={() => void saveCollectionToGithub(true)}
-                    disabled={githubBusy || !library.length}
-                    title="Merge this browser collection into library.json on GitHub"
-                  >
-                    <Upload className="size-4" />
-                    {githubBusy ? "Pushing…" : "Push to repo"}
-                  </Button>
-                </div>
-              </details>
+            {view === "vault" && canEdit && !loadSessionPushToken() && (
+              <p className="mx-auto max-w-xl text-center text-xs text-[var(--ink-faint)]">
+                {hasEncryptedPushCredential(authConfig)
+                  ? "Tip: log in on this tab (or unlock when Export asks) so Export can write to GitHub without pasting a PAT."
+                  : "One-time setup: add Actions secret GITHUB_PUSH_TOKEN (fine-grained PAT, Contents: Write on this repo), re-run the workflow, then log in and Export."}
+              </p>
             )}
           </div>
+
+            <Dialog open={exportUnlockOpen} onOpenChange={setExportUnlockOpen}>
+              <DialogContent className="border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] sm:max-w-sm">
+                <DialogHeader>
+                  <DialogTitle className="font-heading text-xl">
+                    Unlock GitHub Export
+                  </DialogTitle>
+                  <DialogDescription className="text-[var(--ink-muted)]">
+                    Enter your vault password to decrypt Export credentials for
+                    this browser tab (same password as login). A local JSON copy
+                    was already downloaded.
+                  </DialogDescription>
+                </DialogHeader>
+                <form
+                  className="space-y-3"
+                  onSubmit={(e) => void confirmExportUnlock(e)}
+                >
+                  <label className="grid gap-1.5 text-sm">
+                    <span className="text-[var(--ink-muted)]">Password</span>
+                    <Input
+                      type="password"
+                      value={exportUnlockPassword}
+                      onChange={(e) => setExportUnlockPassword(e.target.value)}
+                      autoComplete="current-password"
+                      className="border-[var(--line)] bg-[var(--vault-ink,#071014)]"
+                      required
+                    />
+                  </label>
+                  {exportUnlockError && (
+                    <p className="text-sm text-red-300" role="alert">
+                      {exportUnlockError}
+                    </p>
+                  )}
+                  <DialogFooter>
+                    <Button
+                      type="submit"
+                      disabled={githubBusy}
+                      className="bg-[var(--lamp)] text-[var(--lamp-ink)] hover:bg-[var(--lamp-hot)]"
+                    >
+                      {githubBusy ? "Exporting…" : "Unlock & export"}
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
 
           <div className="space-y-2 animate-rise delay-3">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

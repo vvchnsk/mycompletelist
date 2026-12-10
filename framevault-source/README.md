@@ -1,9 +1,9 @@
 # Моя колекція (Framevault)
 
 Personal shelf for **your** IMDb films, **your** MyAnimeList anime/manga, and **books** (Open Library / optional Google Books).  
-Runs **on GitHub**: Actions syncs MAL/IMDb into `library.json`, writes a **dated daily backup** (`data/backups/library-YYYY-MM-DD.json`), uploads a workflow artifact, and deploys Pages — all with the default `GITHUB_TOKEN`. **No browser PAT required** for automatic backup.
+Runs **on GitHub**: Actions syncs MAL/IMDb into `library.json`, writes a **dated daily backup** (`data/backups/library-YYYY-MM-DD.json`), uploads a workflow artifact, and deploys Pages — all with the default `GITHUB_TOKEN`.
 
-Browser-only edits (books you add on the site, tags, notes, local scores) stay in that browser until you **Export** JSON or optionally **Push to repo** (advanced, needs a PAT).
+**Cross-device:** log in → **Export to GitHub** commits this browser’s full vault (`library.json` + dated backup). Other devices use **Reload sync**. One-time setup: Actions secret `GITHUB_PUSH_TOKEN` (encrypted into the site with your vault password — you do **not** paste a PAT in the UI after that).
 
 **Book tags** (books only): паперова · електронна · аудіо. Media tags (only me / з Коханою) stay for film/anime/manga.
 
@@ -63,11 +63,12 @@ Anyone can **view** a public Pages site. Edits are locked until **you** set a lo
 2. Add:
    - `VAULT_USERNAME` — your private login (e.g. `whoop`)
    - `VAULT_PASSWORD` — a strong password only you know
+   - `GITHUB_PUSH_TOKEN` — fine-grained PAT with **Contents: Read and Write** on **this repo only** (enables **Export to GitHub** after login; never paste it in chat)
 3. Re-run **Sync accounts & GitHub Pages**
 
-The build writes a password **hash** into `auth.json` (never the raw password). Use **Log in to edit** on your phone/laptop; that device stays unlocked until you log out.
+The build writes a password **hash** into `auth.json` (never the raw password). If `GITHUB_PUSH_TOKEN` is set, it is **encrypted** with your vault password and stored alongside the hash — plaintext never ships to Pages. Use **Log in to edit** on any device; then **Export to GitHub** merges this browser’s vault into the repo.
 
-If these secrets are missing, **nobody** can edit (including you) until you add them.
+If vault username/password secrets are missing, **nobody** can edit (including you) until you add them. Without `GITHUB_PUSH_TOKEN`, Export still downloads a local JSON file but cannot commit to GitHub.
 
 ### 4. Connect your MyAnimeList account
 
@@ -177,13 +178,13 @@ On the site you should see:
 
 ### What is backed up automatically vs only in the browser
 
-| Data | Automatic GitHub backup (Actions) | Needs this browser |
+| Data | Automatic GitHub backup (Actions) | After login → Export to GitHub |
 | --- | --- | --- |
-| MAL anime/manga + IMDb CSV films/TV already in `library.json` | Yes — every scheduled/manual workflow | No |
-| Dated `library-YYYY-MM-DD.json` + Actions artifact | Yes | No |
-| Books / tags / notes / scores you only changed in the site | No (not on the server yet) | Yes — **Export**, or optional **Push to repo** |
+| MAL anime/manga + IMDb CSV already in `library.json` | Yes — scheduled/manual workflow | Also refreshed when you Export |
+| Dated `library-YYYY-MM-DD.json` + Actions artifact | Yes | Export writes today’s dated backup too |
+| Books / tags / notes / scores only on this device | No until Export | **Export to GitHub** merges them into the repo |
 
-Switching browsers is fine for anything already in the GitHub vault: open the Pages site and **Reload sync**. Local-only edits on another machine are not there until you Export/Import or Push.
+Other device: open the site → log in if you need to edit → **Reload sync** to pull the vault you exported from elsewhere.
 
 **Manual add:** use **Add manually** for anything not on your synced MAL/IMDb lists (including TV series).  
 **Progress:** TV series, anime, manga, and books show progress counters. Synced MAL progress is imported when available; you can edit it anytime. IMDb CSV rows typed as TV series import as **TV series** with episode tracking.  
@@ -204,7 +205,8 @@ Daily copies are dated archives of that vault — they are **not** an expiry pol
 | --- | --- |
 | **Vault (`library.json`)** | Permanent list on GitHub of every title ever synced/pushed |
 | **Actions daily backup** | `data/backups/library-YYYY-MM-DD.json` + workflow artifact (no browser PAT) |
-| **Browser Export / Daily copy** | Snapshot of *this* browser’s vault (includes local-only books/tags) |
+| **Export to GitHub** | After login: commits this browser’s full vault + downloads a local JSON safety copy |
+| **Daily copy (browser)** | Local-only dated snapshot stored in this browser |
 
 ---
 

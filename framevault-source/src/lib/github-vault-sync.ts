@@ -1,3 +1,4 @@
+import { loadSessionPushToken } from "./auth";
 import type { LibraryItem, SyncedLibraryFile } from "./types";
 import { mergeLifetimeLibraries } from "./vault";
 
@@ -25,6 +26,16 @@ export function saveGithubToken(token: string): void {
   const t = token.trim();
   if (t) window.localStorage.setItem(TOKEN_KEY, t);
   else window.localStorage.removeItem(TOKEN_KEY);
+}
+
+/** Prefer session token unlocked at vault login; fall back to optional pasted PAT. */
+export function resolveWriteToken(explicit?: string): string {
+  return (
+    explicit?.trim() ||
+    loadSessionPushToken() ||
+    loadGithubToken() ||
+    ""
+  );
 }
 
 export function loadGithubRepo(): string {
@@ -86,21 +97,19 @@ function decodeBase64Utf8(b64: string): string {
 }
 
 /**
- * Optional: merge this browser's collection into GitHub library.json.
- * Daily backups of the repo vault run on Actions with GITHUB_TOKEN — no PAT needed.
- * Use this only to push browser-only titles (books, tags, notes) into the repo.
- * Requires a fine-grained PAT with Contents: Read and Write. Token stays in localStorage.
+ * Merge this browser's collection into GitHub library.json + dated backup.
+ * Token: session unlock from vault login (GITHUB_PUSH_TOKEN secret) or optional pasted PAT.
  */
 export async function pushLibraryToGithub(
   items: LibraryItem[],
-  options?: { force?: boolean },
-): Promise<{ pushed: boolean; message: string; sha?: string }> {
-  const token = loadGithubToken();
+  options?: { force?: boolean; token?: string },
+): Promise<{ pushed: boolean; message: string; sha?: string; count?: number }> {
+  const token = resolveWriteToken(options?.token);
   if (!token) {
     return {
       pushed: false,
       message:
-        "Optional: paste a GitHub token (Contents: Write) only if you want to merge this browser’s vault into the repo. Daily backup already runs on GitHub Actions.",
+        "GitHub write not unlocked. Log in again (to decrypt Export credentials), or add Actions secret GITHUB_PUSH_TOKEN and re-run the workflow.",
     };
   }
   if (!options?.force && !githubPushDueToday()) {
@@ -154,14 +163,13 @@ export async function pushLibraryToGithub(
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      message: `chore: daily collection backup ${day} [skip ci]`,
+      message: `chore: vault export ${day} [skip ci]`,
       content: encodeBase64Utf8(body),
       sha,
       branch: "main",
     }),
   });
 
-  // Best-effort dated backup files (ignore failures so library.json still counts).
   const backupPaths = [
     `framevault-source/data/backups/library-${day}.json`,
     `framevault-source/public/data/backups/library-${day}.json`,
@@ -180,7 +188,7 @@ export async function pushLibraryToGithub(
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          message: `chore: dated collection backup ${day} [skip ci]`,
+          message: `chore: dated vault export ${day} [skip ci]`,
           content: encodeBase64Utf8(body),
           sha: backupSha,
           branch: "main",
@@ -194,7 +202,8 @@ export async function pushLibraryToGithub(
   markPushedToday();
   return {
     pushed: true,
-    message: `Saved ${merged.length} titles to GitHub (${repo}).`,
+    message: `Exported ${merged.length} titles to GitHub (${repo}). Other devices: Reload sync.`,
     sha: put.content?.sha,
+    count: merged.length,
   };
 }

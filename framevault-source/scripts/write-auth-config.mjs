@@ -2,9 +2,18 @@
 /**
  * Writes public/data/auth.json from VAULT_USERNAME + VAULT_PASSWORD.
  * Hash = SHA-256(username + "\\n" + password + "\\n" + salt)
- * Never writes the raw password. Skip if env vars are empty.
+ * Never writes the raw password.
+ *
+ * Optional GITHUB_PUSH_TOKEN (fine-grained PAT, Contents: Read/Write on this
+ * repo) is AES-256-GCM encrypted with a key derived from the vault password
+ * and stored as `push` — never as plaintext. After login, the browser decrypts
+ * it so Export can commit library.json without pasting a PAT each time.
  */
-import { createHash, randomBytes } from "node:crypto";
+import {
+  createCipheriv,
+  createHash,
+  randomBytes,
+} from "node:crypto";
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,6 +23,7 @@ const outPath = join(root, "public", "data", "auth.json");
 
 const username = (process.env.VAULT_USERNAME || "").trim();
 const password = process.env.VAULT_PASSWORD || "";
+const pushToken = (process.env.GITHUB_PUSH_TOKEN || "").trim();
 
 if (!username || !password) {
   console.log(
@@ -36,18 +46,38 @@ const hash = createHash("sha256")
   .update(`${username}\n${password}\n${salt}`)
   .digest("hex");
 
+const payload = {
+  username,
+  salt,
+  hash,
+  updatedAt: new Date().toISOString(),
+};
+
+if (pushToken) {
+  // Same derivation as browser unlockPushCredential (auth.ts).
+  const key = createHash("sha256")
+    .update(`push-v1\n${username}\n${password}\n${salt}`)
+    .digest();
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  const ciphertext = Buffer.concat([
+    cipher.update(pushToken, "utf8"),
+    cipher.final(),
+  ]);
+  const tag = cipher.getAuthTag();
+  payload.push = {
+    v: 1,
+    iv: iv.toString("hex"),
+    tag: tag.toString("hex"),
+    ct: ciphertext.toString("hex"),
+  };
+  console.log("Auth: encrypted GITHUB_PUSH_TOKEN into auth.json (Export → GitHub).");
+} else {
+  console.log(
+    "Auth: GITHUB_PUSH_TOKEN not set — Export will download locally only until you add that secret.",
+  );
+}
+
 mkdirSync(dirname(outPath), { recursive: true });
-writeFileSync(
-  outPath,
-  JSON.stringify(
-    {
-      username,
-      salt,
-      hash,
-      updatedAt: new Date().toISOString(),
-    },
-    null,
-    2,
-  ) + "\n",
-);
+writeFileSync(outPath, JSON.stringify(payload, null, 2) + "\n");
 console.log(`Auth: wrote ${outPath} for user “${username}”`);
