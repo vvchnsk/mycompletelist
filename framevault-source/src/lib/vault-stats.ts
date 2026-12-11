@@ -32,6 +32,7 @@ export interface VaultActivityStats {
   mangaChapters: number;
   bookTitles: number;
   bookPages: number;
+  gameTitles: number;
 }
 
 function filterByScope(
@@ -56,6 +57,7 @@ export function computeActivityStats(
   const anime = byKind("anime");
   const manga = byKind("manga");
   const books = byKind("book");
+  const games = byKind("game");
 
   return {
     films,
@@ -67,6 +69,7 @@ export function computeActivityStats(
     mangaChapters: manga.reduce((sum, i) => sum + progressWatched(i), 0),
     bookTitles: books.length,
     bookPages: books.reduce((sum, i) => sum + progressWatched(i), 0),
+    gameTitles: games.length,
   };
 }
 
@@ -77,6 +80,7 @@ export function countActiveByKind(items: LibraryItem[]): {
   anime: number;
   manga: number;
   book: number;
+  game: number;
 } {
   const active = items.filter((i) => isActiveStatus(i.status));
   return {
@@ -86,5 +90,6 @@ export function countActiveByKind(items: LibraryItem[]): {
     anime: active.filter((i) => i.kind === "anime").length,
     manga: active.filter((i) => i.kind === "manga").length,
     book: active.filter((i) => i.kind === "book").length,
+    game: active.filter((i) => i.kind === "game").length,
   };
 }

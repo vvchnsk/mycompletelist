@@ -135,7 +135,8 @@ export function mergeLifetimeLibraries(
         existing.source === "mal" ||
         existing.source === "imdb" ||
         existing.source === "openlibrary" ||
-        existing.source === "googlebooks"
+        existing.source === "googlebooks" ||
+        existing.source === "rawg"
           ? existing.title
           : newerLocal
             ? item.title

@@ -130,7 +130,8 @@ function parseKindParam(raw: string | null): KindFilter {
     raw === "series" ||
     raw === "anime" ||
     raw === "manga" ||
-    raw === "book"
+    raw === "book" ||
+    raw === "game"
   ) {
     return raw;
   }
@@ -283,7 +284,11 @@ export function TrackerApp({ view }: { view: AppView }) {
         if (!q && searchKind !== "film" && searchKind !== "series") {
           if (cancelled) return;
           setResults([]);
-          setSearchMessage(`Search titles, or sync your MAL account on GitHub.`);
+          setSearchMessage(
+            searchKind === "game"
+              ? "Search games via RAWG (Actions secret RAWG_API_KEY), or Add manually."
+              : "Search titles, or sync your MAL account on GitHub.",
+          );
           setSearchError(null);
           setSearching(false);
           return;
@@ -595,6 +600,12 @@ export function TrackerApp({ view }: { view: AppView }) {
       href: "/vault/?kind=book",
       kind: "book" as const,
     },
+    {
+      label: "Games",
+      value: counts.game,
+      href: "/vault/?kind=game",
+      kind: "game" as const,
+    },
   ];
 
   return (
@@ -825,7 +836,7 @@ export function TrackerApp({ view }: { view: AppView }) {
             </Dialog>
 
           <div className="space-y-2 animate-rise delay-3">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {stats.map((stat) => {
                 const active =
                   view === "vault" &&
@@ -894,6 +905,7 @@ export function TrackerApp({ view }: { view: AppView }) {
                 <TabsTrigger value="anime">Anime</TabsTrigger>
                 <TabsTrigger value="manga">Manga</TabsTrigger>
                 <TabsTrigger value="book">Books</TabsTrigger>
+                <TabsTrigger value="game">Games</TabsTrigger>
               </TabsList>
             </Tabs>
 
@@ -924,15 +936,21 @@ export function TrackerApp({ view }: { view: AppView }) {
                         ? "Search anime (e.g. Frieren)"
                         : searchKind === "manga"
                           ? "Search manga (e.g. Berserk)"
-                          : bookField === "author"
-                            ? "Search by author (e.g. Забужко)"
-                            : bookField === "title"
-                              ? "Search by title (e.g. Інтернат)"
-                              : "Search books by title or author…"
+                          : searchKind === "game"
+                            ? "Search games (e.g. Hades)"
+                            : bookField === "author"
+                              ? "Search by author (e.g. Забужко)"
+                              : bookField === "title"
+                                ? "Search by title (e.g. Інтернат)"
+                                : "Search books by title or author…"
                 }
                 className="h-11 border-[var(--line)] bg-[var(--surface)] pl-10"
                 aria-label={
-                  searchKind === "book" ? "Search books" : "Search titles"
+                  searchKind === "book"
+                    ? "Search books"
+                    : searchKind === "game"
+                      ? "Search games"
+                      : "Search titles"
                 }
               />
             </div>
@@ -1019,7 +1037,8 @@ export function TrackerApp({ view }: { view: AppView }) {
                 <p className="text-sm text-[var(--ink-muted)]">
                   Search by name within a category. Header counts are
                   completed + watching/reading. Media tags: only me · з
-                  Коханою. Books: паперова · електронна · аудіо.
+                  Коханою. Books: паперова · електронна · аудіо. Games use
+                  the same relationship tags.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -1077,6 +1096,7 @@ export function TrackerApp({ view }: { view: AppView }) {
                   <TabsTrigger value="anime">Anime</TabsTrigger>
                   <TabsTrigger value="manga">Manga</TabsTrigger>
                   <TabsTrigger value="book">Books</TabsTrigger>
+                  <TabsTrigger value="game">Games</TabsTrigger>
                 </TabsList>
               </Tabs>
               <Tabs
@@ -1527,7 +1547,17 @@ export function TrackerApp({ view }: { view: AppView }) {
       <footer className="relative border-t border-[var(--line)]">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-sm text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p>Моя колекція · Actions daily backup · GitHub Pages</p>
-          <p>MAL + IMDb ratings via API/CSV · your scores & tags stay local</p>
+          <p>
+            MAL + IMDb · books ·{" "}
+            <a
+              href="https://rawg.io"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[var(--lamp)] hover:underline"
+            >
+              game data by RAWG
+            </a>
+          </p>
         </div>
       </footer>
     </div>

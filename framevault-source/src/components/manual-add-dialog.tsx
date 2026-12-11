@@ -167,8 +167,8 @@ export function ManualAddDialog({
           </DialogTitle>
           <DialogDescription>
             Type a title and pick a catalog match to pull the cover
-            automatically. Books search Open Library. If nothing matches, you
-            can still save a custom title without a cover.
+            automatically. Games use RAWG when the API key is set. If nothing
+            matches, you can still save a custom title without a cover.
           </DialogDescription>
         </DialogHeader>
 
@@ -190,6 +190,7 @@ export function ManualAddDialog({
                 <SelectItem value="anime">Anime</SelectItem>
                 <SelectItem value="manga">Manga</SelectItem>
                 <SelectItem value="book">Book</SelectItem>
+                <SelectItem value="game">Game</SelectItem>
                 <SelectItem value="film">Film</SelectItem>
               </SelectContent>
             </Select>

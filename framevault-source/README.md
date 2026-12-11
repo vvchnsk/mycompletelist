@@ -1,6 +1,6 @@
 # Моя колекція (Framevault)
 
-Personal shelf for **your** IMDb films, **your** MyAnimeList anime/manga, and **books** (Open Library / optional Google Books).  
+Personal shelf for **your** IMDb films, **your** MyAnimeList anime/manga, **books** (Open Library / optional Google Books), and **games** (RAWG).  
 Runs **on GitHub**: Actions syncs MAL/IMDb into `library.json`, writes a **dated daily backup** (`data/backups/library-YYYY-MM-DD.json`), uploads a workflow artifact, and deploys Pages — all with the default `GITHUB_TOKEN`.
 
 **Cross-device:** log in → **Export to GitHub** commits this browser’s full vault (`library.json` + dated backup). Other devices use **Reload sync**. One-time setup: Actions secret `BACKUP_PUSH_TOKEN` (encrypted into the site with your vault password — you do **not** paste a PAT in the UI after that).
@@ -25,6 +25,16 @@ Books always work via **Open Library** (no key). To prefer **Google Books** when
 6. Re-run workflow **Sync accounts & GitHub Pages**.
 
 The build injects it as `NEXT_PUBLIC_GOOGLE_BOOKS_API_KEY` for the static site. With the key present, book search tries Google Books first, then Open Library.
+
+### Optional: games (RAWG)
+
+GitHub Pages has **no server API**. For live Games search:
+
+1. Create a free API key at [rawg.io/apidocs](https://rawg.io/apidocs) (sign in → get key).
+2. GitHub repo → **Settings** → **Secrets and variables** → **Actions** → secret name **`RAWG_API_KEY`** (never paste the key in chat).
+3. Re-run workflow **Sync accounts & GitHub Pages**.
+
+The build injects it as `NEXT_PUBLIC_RAWG_API_KEY`. Pages that show RAWG data include a link back to [RAWG](https://rawg.io) (required by their terms). Without the key, use **Add manually** for games.
 
 ---
 

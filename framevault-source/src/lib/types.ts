@@ -1,4 +1,10 @@
-export type MediaKind = "film" | "series" | "anime" | "manga" | "book";
+export type MediaKind =
+  | "film"
+  | "series"
+  | "anime"
+  | "manga"
+  | "book"
+  | "game";
 
 /** Episode/chapter/page progress — not used for movies. */
 export function supportsProgress(kind: MediaKind): boolean {
@@ -57,7 +63,8 @@ export type ItemSource =
   | "demo"
   | "search"
   | "openlibrary"
-  | "googlebooks";
+  | "googlebooks"
+  | "rawg";
 
 export interface LibraryItem extends SearchResult {
   status: WatchStatus;
@@ -103,6 +110,7 @@ export const KIND_LABELS: Record<MediaKind, string> = {
   anime: "Anime",
   manga: "Manga",
   book: "Book",
+  game: "Game",
 };
 
 export const MEDIA_TAG_LABELS: Record<MediaTag, string> = {

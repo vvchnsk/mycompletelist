@@ -19,9 +19,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Моя колекція — films, anime, manga & books",
+  title: "Моя колекція — films, anime, manga, books & games",
   description:
-    "Personal collection for IMDb films, MyAnimeList anime/manga, and books. Search, rate, and keep a GitHub Actions daily backup.",
+    "Personal collection for IMDb films, MyAnimeList anime/manga, books, and RAWG games. Search, rate, and keep a GitHub Actions daily backup.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

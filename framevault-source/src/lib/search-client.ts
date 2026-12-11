@@ -6,6 +6,7 @@ import {
 } from "./google-books-client";
 import { hasPublicOmdbKey, searchOmdbClient } from "./omdb-client";
 import { searchOpenLibrary } from "./openlibrary";
+import { hasPublicRawgKey, searchRawgGames } from "./rawg-client";
 import { assetPath } from "./synced";
 import { searchTvmazeClient } from "./tvmaze-client";
 import type { BookSearchField, MediaKind, SearchResult } from "./types";
@@ -25,6 +26,7 @@ function apiSearchPath(kind: MediaKind): string {
   if (kind === "film") return "films";
   if (kind === "series") return "series";
   if (kind === "book") return "books";
+  if (kind === "game") return "games";
   return kind;
 }
 
@@ -192,6 +194,34 @@ export async function searchMedia(
           error instanceof Error
             ? error.message
             : "Book search failed",
+      };
+    }
+  }
+
+  if (kind === "game") {
+    if (!hasPublicRawgKey()) {
+      return {
+        results: [],
+        source: "rawg",
+        message:
+          "Add GitHub Actions secret RAWG_API_KEY (free at rawg.io/apidocs), re-run Sync accounts & GitHub Pages, then search games. Or Add manually.",
+      };
+    }
+    try {
+      const results = await searchRawgGames(query);
+      return {
+        results,
+        source: "rawg",
+        message: results.length
+          ? "RAWG · games — data by RAWG"
+          : "No RAWG matches — try another title or Add manually.",
+      };
+    } catch (error) {
+      return {
+        results: [],
+        source: "error",
+        message:
+          error instanceof Error ? error.message : "RAWG search failed",
       };
     }
   }

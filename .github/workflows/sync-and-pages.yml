@@ -102,6 +102,9 @@ jobs:
           # Optional: Google Cloud API key with Books API enabled — prefer Google Books over Open Library when set.
           NEXT_PUBLIC_GOOGLE_BOOKS_API_KEY: ${{ secrets.GOOGLE_BOOKS_API_KEY }}
           GOOGLE_BOOKS_API_KEY: ${{ secrets.GOOGLE_BOOKS_API_KEY }}
+          # Optional: free key from https://rawg.io/apidocs — enables live game search on Pages.
+          NEXT_PUBLIC_RAWG_API_KEY: ${{ secrets.RAWG_API_KEY }}
+          RAWG_API_KEY: ${{ secrets.RAWG_API_KEY }}
         run: npm run build:pages
 
       - name: Upload Pages artifact

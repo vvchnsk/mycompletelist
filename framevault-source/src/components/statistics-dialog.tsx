@@ -59,6 +59,7 @@ function StatsBlock({ stats }: { stats: VaultActivityStats }) {
       <StatRow label="Manga chapters read" value={stats.mangaChapters} />
       <StatRow label="Books" value={stats.bookTitles} />
       <StatRow label="Book pages read" value={stats.bookPages} />
+      <StatRow label="Games" value={stats.gameTitles} />
     </div>
   );
 }

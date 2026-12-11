@@ -55,7 +55,11 @@ export function upsertItem(
                     ? "googlebooks"
                     : "openlibrary"
                   : i.source
-                : (i.source ?? "local"),
+                : result.kind === "game"
+                  ? i.source === "rawg" || !i.source
+                    ? "rawg"
+                    : i.source
+                  : (i.source ?? "local"),
             updatedAt: now,
           }
         : i,
@@ -70,7 +74,9 @@ export function upsertItem(
           ? result.id.startsWith("gb-")
             ? "googlebooks"
             : "openlibrary"
-          : "local",
+          : result.kind === "game"
+            ? "rawg"
+            : "local",
       progressCurrent: supportsProgress(result.kind) ? 0 : undefined,
       progressTotal: supportsProgress(result.kind)
         ? result.progressTotal
