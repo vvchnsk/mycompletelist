@@ -37,14 +37,12 @@ export function VaultTiles({
                   title={item.title}
                   image={item.image}
                   kind={item.kind}
-                  className="h-full w-full"
+                  className="vault-tile-media"
                 />
               </div>
               <div className="vault-tile-meta">
                 <span className="vault-tile-title">{item.title}</span>
-                {progress ? (
-                  <span className="vault-tile-progress">{progress}</span>
-                ) : null}
+                <span className="vault-tile-progress">{progress ?? "\u00a0"}</span>
               </div>
             </button>
           </li>
