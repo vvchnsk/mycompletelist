@@ -7,36 +7,43 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { STATUS_LABELS, type WatchStatus } from "@/lib/types";
-
-const STATUSES: WatchStatus[] = [
-  "plan",
-  "plan_together",
-  "waiting_release",
-  "watching",
-  "completed",
-  "on_hold",
-  "dropped",
-];
+import {
+  statusLabel,
+  statusesForKind,
+  type MediaKind,
+  type WatchStatus,
+} from "@/lib/types";
 
 export function StatusSelect({
   value,
   onChange,
+  kind = "film",
   id,
 }: {
   value: WatchStatus;
   onChange: (status: WatchStatus) => void;
+  kind?: MediaKind;
   id?: string;
 }) {
+  const options = statusesForKind(kind);
+  const safeValue = options.includes(value) ? value : options[0];
+
   return (
-    <Select value={value} onValueChange={(v) => onChange(v as WatchStatus)}>
-      <SelectTrigger id={id} size="sm" className="min-w-[11.5rem] bg-[var(--surface)] border-[var(--line)]">
+    <Select
+      value={safeValue}
+      onValueChange={(v) => onChange(v as WatchStatus)}
+    >
+      <SelectTrigger
+        id={id}
+        size="sm"
+        className="min-w-[11.5rem] bg-[var(--surface)] border-[var(--line)]"
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        {STATUSES.map((status) => (
+        {options.map((status) => (
           <SelectItem key={status} value={status}>
-            {STATUS_LABELS[status]}
+            {statusLabel(kind, status)}
           </SelectItem>
         ))}
       </SelectContent>
@@ -56,7 +63,10 @@ export function RatingSelect({
       value={value ? String(value) : "none"}
       onValueChange={(v) => onChange(v === "none" ? undefined : Number(v))}
     >
-      <SelectTrigger size="sm" className="min-w-[6.5rem] bg-[var(--surface)] border-[var(--line)]">
+      <SelectTrigger
+        size="sm"
+        className="min-w-[6.5rem] bg-[var(--surface)] border-[var(--line)]"
+      >
         <SelectValue placeholder="Rate" />
       </SelectTrigger>
       <SelectContent>

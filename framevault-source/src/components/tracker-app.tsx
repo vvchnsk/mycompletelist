@@ -17,7 +17,9 @@ import {
   ChevronRight,
   Download,
   ExternalLink,
+  LayoutGrid,
   Library,
+  List,
   Pencil,
   Plus,
   RefreshCw,
@@ -77,6 +79,7 @@ import {
 } from "@/lib/github-vault-sync";
 import { ManualAddDialog } from "@/components/manual-add-dialog";
 import { ProgressControl } from "@/components/progress-control";
+import { VaultTiles } from "@/components/vault-tiles";
 import { enrichMissingCovers } from "@/lib/covers";
 import {
   createManualItem,
@@ -85,6 +88,7 @@ import {
   loadLibrary,
   removeItem,
   saveLibrary,
+  setConsoleTag,
   sortLibrary,
   toggleTag,
   updateImage,
@@ -97,10 +101,17 @@ import {
 import { searchMedia } from "@/lib/search-client";
 import { fetchSyncedLibrary, mergeLibraries } from "@/lib/synced";
 import {
+  ALL_GAME_CONSOLE_TAGS,
+  ALL_GAME_STORE_TAGS,
   BOOK_TAG_LABELS,
+  GAME_CONSOLE_LABELS,
+  GAME_STATUS_LABELS,
+  GAME_STORE_LABELS,
   KIND_LABELS,
   MEDIA_TAG_LABELS,
-  STATUS_LABELS,
+  isCompletedLook,
+  isPlatinumLook,
+  statusLabel,
   type BookSearchField,
   type LibraryItem,
   type MediaKind,
@@ -114,6 +125,7 @@ type KindFilter = "all" | MediaKind;
 type StatusFilter = "all" | WatchStatus;
 type TagFilter = "all" | VaultTag;
 type AppView = "add" | "vault";
+type VaultLayout = "list" | "tiles";
 
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "added", label: "Date added" },
@@ -131,7 +143,8 @@ function parseKindParam(raw: string | null): KindFilter {
     raw === "anime" ||
     raw === "manga" ||
     raw === "book" ||
-    raw === "game"
+    raw === "game" ||
+    raw === "animation"
   ) {
     return raw;
   }
@@ -168,6 +181,7 @@ export function TrackerApp({ view }: { view: AppView }) {
   const [vaultQuery, setVaultQuery] = useState("");
   const [pageSize, setPageSize] = useState<10 | 50 | 100>(10);
   const [page, setPage] = useState(1);
+  const [vaultLayout, setVaultLayout] = useState<VaultLayout>("list");
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
   const [waitingTitle, setWaitingTitle] = useState("");
@@ -287,7 +301,9 @@ export function TrackerApp({ view }: { view: AppView }) {
           setSearchMessage(
             searchKind === "game"
               ? "Search games via RAWG (Actions secret RAWG_API_KEY), or Add manually."
-              : "Search titles, or sync your MAL account on GitHub.",
+              : searchKind === "animation"
+                ? "Search Анімація via OMDb/TVMaze Animation genre (not MAL). Anime tab stays for AniList/MAL."
+                : "Search titles, or sync your MAL account on GitHub.",
           );
           setSearchError(null);
           setSearching(false);
@@ -606,6 +622,12 @@ export function TrackerApp({ view }: { view: AppView }) {
       href: "/vault/?kind=game",
       kind: "game" as const,
     },
+    {
+      label: "Анімація",
+      value: counts.animation,
+      href: "/vault/?kind=animation",
+      kind: "animation" as const,
+    },
   ];
 
   return (
@@ -899,10 +921,11 @@ export function TrackerApp({ view }: { view: AppView }) {
                 setQuery("");
               }}
             >
-              <TabsList className="bg-[var(--surface)] border border-[var(--line)]">
+              <TabsList className="bg-[var(--surface)] border border-[var(--line)] flex-wrap h-auto">
                 <TabsTrigger value="film">Films</TabsTrigger>
                 <TabsTrigger value="series">TV series</TabsTrigger>
                 <TabsTrigger value="anime">Anime</TabsTrigger>
+                <TabsTrigger value="animation">Анімація</TabsTrigger>
                 <TabsTrigger value="manga">Manga</TabsTrigger>
                 <TabsTrigger value="book">Books</TabsTrigger>
                 <TabsTrigger value="game">Games</TabsTrigger>
@@ -938,11 +961,13 @@ export function TrackerApp({ view }: { view: AppView }) {
                           ? "Search manga (e.g. Berserk)"
                           : searchKind === "game"
                             ? "Search games (e.g. Hades)"
-                            : bookField === "author"
-                              ? "Search by author (e.g. Забужко)"
-                              : bookField === "title"
-                                ? "Search by title (e.g. Інтернат)"
-                                : "Search books by title or author…"
+                            : searchKind === "animation"
+                              ? "Search animation (e.g. Arcane)"
+                              : bookField === "author"
+                                ? "Search by author (e.g. Забужко)"
+                                : bookField === "title"
+                                  ? "Search by title (e.g. Інтернат)"
+                                  : "Search books by title or author…"
                 }
                 className="h-11 border-[var(--line)] bg-[var(--surface)] pl-10"
                 aria-label={
@@ -950,7 +975,9 @@ export function TrackerApp({ view }: { view: AppView }) {
                     ? "Search books"
                     : searchKind === "game"
                       ? "Search games"
-                      : "Search titles"
+                      : searchKind === "animation"
+                        ? "Search animation"
+                        : "Search titles"
                 }
               />
             </div>
@@ -1036,12 +1063,43 @@ export function TrackerApp({ view }: { view: AppView }) {
                 </h2>
                 <p className="text-sm text-[var(--ink-muted)]">
                   Search by name within a category. Header counts are
-                  completed + watching/reading. Media tags: only me · з
-                  Коханою. Books: паперова · електронна · аудіо. Games use
-                  the same relationship tags.
+                  completed + watching/reading (games: пройшов / платина).
+                  Media tags: only me · з Коханою. Books: паперова ·
+                  електронна · аудіо. Games: console + store tags. Анімація
+                  is Western/other animation (OMDb/TVMaze), separate from Anime.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                <div
+                  className="flex items-center gap-1 rounded-md border border-[var(--line)] bg-[var(--surface)] p-0.5"
+                  role="group"
+                  aria-label="Vault layout"
+                >
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={vaultLayout === "list" ? "secondary" : "ghost"}
+                    className="h-8 px-2"
+                    aria-pressed={vaultLayout === "list"}
+                    onClick={() => setVaultLayout("list")}
+                  >
+                    <List className="size-4" />
+                    <span className="sr-only sm:not-sr-only sm:ml-1">List</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={vaultLayout === "tiles" ? "secondary" : "ghost"}
+                    className="h-8 px-2"
+                    aria-pressed={vaultLayout === "tiles"}
+                    onClick={() => setVaultLayout("tiles")}
+                  >
+                    <LayoutGrid className="size-4" />
+                    <span className="sr-only sm:not-sr-only sm:ml-1">
+                      Tiles
+                    </span>
+                  </Button>
+                </div>
                 <StatisticsDialog library={library} />
                 <ArrowUpDown className="size-4 text-[var(--ink-faint)]" />
                 <Select
@@ -1087,13 +1145,15 @@ export function TrackerApp({ view }: { view: AppView }) {
                   const next = v as KindFilter;
                   setKindFilter(next);
                   setTagFilter("all");
+                  setStatusFilter("all");
                 }}
               >
-                <TabsList className="bg-[var(--surface)] border border-[var(--line)]">
+                <TabsList className="bg-[var(--surface)] border border-[var(--line)] flex-wrap h-auto">
                   <TabsTrigger value="all">All</TabsTrigger>
                   <TabsTrigger value="film">Films</TabsTrigger>
                   <TabsTrigger value="series">Series</TabsTrigger>
                   <TabsTrigger value="anime">Anime</TabsTrigger>
+                  <TabsTrigger value="animation">Анімація</TabsTrigger>
                   <TabsTrigger value="manga">Manga</TabsTrigger>
                   <TabsTrigger value="book">Books</TabsTrigger>
                   <TabsTrigger value="game">Games</TabsTrigger>
@@ -1103,22 +1163,43 @@ export function TrackerApp({ view }: { view: AppView }) {
                 value={statusFilter}
                 onValueChange={(v) => setStatusFilter(v as StatusFilter)}
               >
-                <TabsList className="bg-[var(--surface)] border border-[var(--line)]">
+                <TabsList className="bg-[var(--surface)] border border-[var(--line)] flex-wrap h-auto">
                   <TabsTrigger value="all">Any status</TabsTrigger>
-                  <TabsTrigger value="watching">Watching</TabsTrigger>
-                  <TabsTrigger value="completed">Done</TabsTrigger>
-                  <TabsTrigger value="plan">Plan</TabsTrigger>
-                  <TabsTrigger value="plan_together">Plan з Коханою</TabsTrigger>
-                  <TabsTrigger value="waiting_release">
-                    Очікую виходу
-                  </TabsTrigger>
+                  {kindFilter === "game" ? (
+                    <>
+                      <TabsTrigger value="plan">
+                        {GAME_STATUS_LABELS.plan}
+                      </TabsTrigger>
+                      <TabsTrigger value="completed">
+                        {GAME_STATUS_LABELS.completed}
+                      </TabsTrigger>
+                      <TabsTrigger value="platinum">
+                        {GAME_STATUS_LABELS.platinum}
+                      </TabsTrigger>
+                      <TabsTrigger value="dropped">
+                        {GAME_STATUS_LABELS.dropped}
+                      </TabsTrigger>
+                    </>
+                  ) : (
+                    <>
+                      <TabsTrigger value="watching">Watching</TabsTrigger>
+                      <TabsTrigger value="completed">Done</TabsTrigger>
+                      <TabsTrigger value="plan">Plan</TabsTrigger>
+                      <TabsTrigger value="plan_together">
+                        Plan з Коханою
+                      </TabsTrigger>
+                      <TabsTrigger value="waiting_release">
+                        Очікую виходу
+                      </TabsTrigger>
+                    </>
+                  )}
                 </TabsList>
               </Tabs>
               <Tabs
                 value={tagFilter}
                 onValueChange={(v) => setTagFilter(v as TagFilter)}
               >
-                <TabsList className="bg-[var(--surface)] border border-[var(--line)]">
+                <TabsList className="bg-[var(--surface)] border border-[var(--line)] flex-wrap h-auto">
                   <TabsTrigger value="all">Any tag</TabsTrigger>
                   {kindFilter === "book" ? (
                     <>
@@ -1131,6 +1212,19 @@ export function TrackerApp({ view }: { view: AppView }) {
                       <TabsTrigger value="audio">
                         {BOOK_TAG_LABELS.audio}
                       </TabsTrigger>
+                    </>
+                  ) : kindFilter === "game" ? (
+                    <>
+                      {ALL_GAME_CONSOLE_TAGS.map((tag) => (
+                        <TabsTrigger key={tag} value={tag}>
+                          {GAME_CONSOLE_LABELS[tag]}
+                        </TabsTrigger>
+                      ))}
+                      {ALL_GAME_STORE_TAGS.map((tag) => (
+                        <TabsTrigger key={tag} value={tag}>
+                          {GAME_STORE_LABELS[tag]}
+                        </TabsTrigger>
+                      ))}
                     </>
                   ) : (
                     <>
@@ -1267,11 +1361,20 @@ export function TrackerApp({ view }: { view: AppView }) {
                   </div>
                 )}
               </div>
+              {vaultLayout === "tiles" ? (
+                <VaultTiles items={paged} />
+              ) : (
               <ul className="space-y-2">
                 {paged.map((item) => (
                   <li
                     key={`${item.kind}-${item.id}`}
-                    className={`media-row library-row ${item.status === "completed" ? "row-completed" : ""}`}
+                    className={`media-row library-row ${
+                      isPlatinumLook(item.status)
+                        ? "row-platinum"
+                        : isCompletedLook(item.status)
+                          ? "row-completed"
+                          : ""
+                    }`}
                   >
                     <div className="poster-frame">
                       <MediaPoster
@@ -1330,6 +1433,7 @@ export function TrackerApp({ view }: { view: AppView }) {
                         {canEdit ? (
                           <>
                             <StatusSelect
+                              kind={item.kind}
                               value={item.status}
                               onChange={(status) =>
                                 setLibrary((prev) =>
@@ -1358,7 +1462,7 @@ export function TrackerApp({ view }: { view: AppView }) {
                           </>
                         ) : (
                           <span className="text-xs text-[var(--ink-faint)]">
-                            {STATUS_LABELS[item.status]}
+                            {statusLabel(item.kind, item.status)}
                             {item.rating != null
                               ? ` · my ${item.rating}/10`
                               : ""}
@@ -1366,7 +1470,7 @@ export function TrackerApp({ view }: { view: AppView }) {
                         )}
                         {canEdit && (
                           <span className="text-xs text-[var(--ink-faint)]">
-                            {STATUS_LABELS[item.status]}
+                            {statusLabel(item.kind, item.status)}
                             {item.rating != null
                               ? ` · my ${item.rating}/10`
                               : ""}
@@ -1380,6 +1484,12 @@ export function TrackerApp({ view }: { view: AppView }) {
                           if (!requireEdit()) return;
                           setLibrary((prev) =>
                             toggleTag(prev, item.id, item.kind, tag),
+                          );
+                        }}
+                        onConsoleChange={(console) => {
+                          if (!requireEdit()) return;
+                          setLibrary((prev) =>
+                            setConsoleTag(prev, item.id, item.kind, console),
                           );
                         }}
                       />
@@ -1511,6 +1621,7 @@ export function TrackerApp({ view }: { view: AppView }) {
                   </li>
                 ))}
               </ul>
+              )}
               {totalPages > 1 && (
                 <div className="flex flex-wrap items-center justify-end gap-1.5">
                   <Button

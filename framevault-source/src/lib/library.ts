@@ -1,11 +1,16 @@
 import type {
+  GameConsoleTag,
   LibraryItem,
   SearchResult,
   SortKey,
   VaultTag,
   WatchStatus,
 } from "./types";
-import { defaultProgressUnit, supportsProgress } from "./types";
+import {
+  defaultProgressUnit,
+  isGameConsoleTag,
+  supportsProgress,
+} from "./types";
 
 const STORAGE_KEY = "framevault-library-v1";
 
@@ -157,9 +162,33 @@ export function toggleTag(
   return items.map((i) => {
     if (!(i.id === id && i.kind === kind)) return i;
     const current = i.tags ?? [];
+    // Console tags are exclusive (one platform at a time).
+    if (isGameConsoleTag(tag)) {
+      const withoutConsoles = current.filter((t) => !isGameConsoleTag(t));
+      const tags = current.includes(tag)
+        ? withoutConsoles
+        : [...withoutConsoles, tag];
+      return { ...i, tags, updatedAt: now };
+    }
     const tags = current.includes(tag)
       ? current.filter((t) => t !== tag)
       : [...current, tag];
+    return { ...i, tags, updatedAt: now };
+  });
+}
+
+/** Set or clear the single game console tag. */
+export function setConsoleTag(
+  items: LibraryItem[],
+  id: string,
+  kind: LibraryItem["kind"],
+  console: GameConsoleTag | "",
+): LibraryItem[] {
+  const now = new Date().toISOString();
+  return items.map((i) => {
+    if (!(i.id === id && i.kind === kind)) return i;
+    const rest = (i.tags ?? []).filter((t) => !isGameConsoleTag(t));
+    const tags = console ? [...rest, console] : rest;
     return { ...i, tags, updatedAt: now };
   });
 }

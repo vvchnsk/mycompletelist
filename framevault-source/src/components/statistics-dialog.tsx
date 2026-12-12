@@ -55,6 +55,11 @@ function StatsBlock({ stats }: { stats: VaultActivityStats }) {
       <StatRow label="Series episodes watched" value={stats.seriesEpisodes} />
       <StatRow label="Anime titles" value={stats.animeTitles} />
       <StatRow label="Anime episodes watched" value={stats.animeEpisodes} />
+      <StatRow label="Анімація titles" value={stats.animationTitles} />
+      <StatRow
+        label="Анімація episodes watched"
+        value={stats.animationEpisodes}
+      />
       <StatRow label="Manga titles" value={stats.mangaTitles} />
       <StatRow label="Manga chapters read" value={stats.mangaChapters} />
       <StatRow label="Books" value={stats.bookTitles} />

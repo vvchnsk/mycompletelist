@@ -7,6 +7,7 @@ import {
   BookMarked,
   Clapperboard,
   Gamepad2,
+  Sparkles,
   Tv,
 } from "lucide-react";
 import type { MediaKind } from "@/lib/types";
@@ -18,6 +19,7 @@ const ICONS = {
   manga: BookOpen,
   book: BookMarked,
   game: Gamepad2,
+  animation: Sparkles,
 } as const;
 
 export function MediaPoster({

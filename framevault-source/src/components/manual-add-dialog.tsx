@@ -21,15 +21,27 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { MediaPoster } from "@/components/media-poster";
+import { StatusSelect } from "@/components/status-controls";
 import { createManualItem } from "@/lib/library";
 import { searchMedia } from "@/lib/search-client";
 import {
+  KIND_LABELS,
   supportsProgress,
   type LibraryItem,
   type MediaKind,
   type SearchResult,
   type WatchStatus,
 } from "@/lib/types";
+
+const MANUAL_KINDS: MediaKind[] = [
+  "series",
+  "anime",
+  "animation",
+  "manga",
+  "book",
+  "game",
+  "film",
+];
 
 export function ManualAddDialog({
   onAdd,
@@ -167,8 +179,9 @@ export function ManualAddDialog({
           </DialogTitle>
           <DialogDescription>
             Type a title and pick a catalog match to pull the cover
-            automatically. Games use RAWG when the API key is set. If nothing
-            matches, you can still save a custom title without a cover.
+            automatically. Анімація uses OMDb/TVMaze Animation (not MAL).
+            Games use RAWG when the API key is set. If nothing matches, you can
+            still save a custom title without a cover.
           </DialogDescription>
         </DialogHeader>
 
@@ -178,20 +191,21 @@ export function ManualAddDialog({
             <Select
               value={kind}
               onValueChange={(v) => {
-                setKind(v as MediaKind);
+                const next = v as MediaKind;
+                setKind(next);
                 setSelected(null);
+                setStatus(next === "game" ? "plan" : "watching");
               }}
             >
               <SelectTrigger className="w-full border-[var(--line)] bg-[var(--vault-ink,#071014)]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="series">TV series</SelectItem>
-                <SelectItem value="anime">Anime</SelectItem>
-                <SelectItem value="manga">Manga</SelectItem>
-                <SelectItem value="book">Book</SelectItem>
-                <SelectItem value="game">Game</SelectItem>
-                <SelectItem value="film">Film</SelectItem>
+                {MANUAL_KINDS.map((k) => (
+                  <SelectItem key={k} value={k}>
+                    {KIND_LABELS[k]}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </label>
@@ -239,9 +253,19 @@ export function ManualAddDialog({
                         {match.title}
                       </span>
                       <span className="block truncate text-xs text-[var(--ink-faint)]">
-                        {[match.year, match.subtitle, match.progressTotal
-                          ? `${match.progressTotal} ${match.kind === "manga" ? "ch" : "ep"}`
-                          : null]
+                        {[
+                          match.year,
+                          match.subtitle,
+                          match.progressTotal
+                            ? `${match.progressTotal} ${
+                                match.kind === "manga"
+                                  ? "ch"
+                                  : match.kind === "book"
+                                    ? "p"
+                                    : "ep"
+                              }`
+                            : null,
+                        ]
                           .filter(Boolean)
                           .join(" · ")}
                       </span>
@@ -310,24 +334,7 @@ export function ManualAddDialog({
 
           <label className="grid gap-1.5 text-sm">
             <span className="text-[var(--ink-muted)]">Status</span>
-            <Select
-              value={status}
-              onValueChange={(v) => setStatus(v as WatchStatus)}
-            >
-              <SelectTrigger className="w-full border-[var(--line)] bg-[var(--vault-ink,#071014)]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="watching">Watching</SelectItem>
-                <SelectItem value="plan">Plan to watch</SelectItem>
-                <SelectItem value="plan_together">
-                  Plan to watch з Коханою
-                </SelectItem>
-                <SelectItem value="completed">Completed</SelectItem>
-                <SelectItem value="on_hold">On hold</SelectItem>
-                <SelectItem value="dropped">Dropped</SelectItem>
-              </SelectContent>
-            </Select>
+            <StatusSelect kind={kind} value={status} onChange={setStatus} />
           </label>
         </div>
 

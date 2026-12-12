@@ -4,6 +4,7 @@ import {
   hasPublicGoogleBooksKey,
   searchGoogleBooks,
 } from "./google-books-client";
+import { searchAnimation } from "./animation-client";
 import { hasPublicOmdbKey, searchOmdbClient } from "./omdb-client";
 import { searchOpenLibrary } from "./openlibrary";
 import { hasPublicRawgKey, searchRawgGames } from "./rawg-client";
@@ -27,6 +28,7 @@ function apiSearchPath(kind: MediaKind): string {
   if (kind === "series") return "series";
   if (kind === "book") return "books";
   if (kind === "game") return "games";
+  if (kind === "animation") return "animation";
   return kind;
 }
 
@@ -226,6 +228,30 @@ export async function searchMedia(
     }
   }
 
+  if (kind === "animation") {
+    try {
+      const results = await searchAnimation(query);
+      return {
+        results,
+        source: hasPublicOmdbKey() ? "omdb+tvmaze" : "tvmaze",
+        message: results.length
+          ? "Анімація · OMDb/TVMaze Animation genre (not MAL anime)"
+          : hasPublicOmdbKey()
+            ? "No Animation-genre matches — try another title, or use Anime for MAL titles."
+            : "No TVMaze Animation matches. Add OMDB_API_KEY for animated films, or Add manually.",
+      };
+    } catch (error) {
+      return {
+        results: [],
+        source: "error",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Animation search failed",
+      };
+    }
+  }
+
   if (kind === "film") {
     if (hasPublicOmdbKey()) {
       try {
@@ -282,6 +308,14 @@ export async function searchMedia(
       source: "demo",
       message:
         "No live TV matches — showing demo catalog. Try another title, Add manually, or sync an IMDb CSV.",
+    };
+  }
+
+  if (kind !== "anime" && kind !== "manga") {
+    return {
+      results: [],
+      source: "error",
+      message: "Unknown search kind.",
     };
   }
 

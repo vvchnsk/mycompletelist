@@ -1,11 +1,13 @@
 # Моя колекція (Framevault)
 
-Personal shelf for **your** IMDb films, **your** MyAnimeList anime/manga, **books** (Open Library / optional Google Books), and **games** (RAWG).  
+Personal shelf for **your** IMDb films, **your** MyAnimeList anime/manga, **Анімація** (Western/other animation via OMDb Animation genre + TVMaze), **books** (Open Library / optional Google Books), and **games** (RAWG).  
 Runs **on GitHub**: Actions syncs MAL/IMDb into `library.json`, writes a **dated daily backup** (`data/backups/library-YYYY-MM-DD.json`), uploads a workflow artifact, and deploys Pages — all with the default `GITHUB_TOKEN`.
 
 **Cross-device:** log in → **Export to GitHub** commits this browser’s full vault (`library.json` + dated backup). Other devices use **Reload sync**. One-time setup: Actions secret `BACKUP_PUSH_TOKEN` (encrypted into the site with your vault password — you do **not** paste a PAT in the UI after that).
 
-**Book tags** (books only): паперова · електронна · аудіо. Media tags (only me / з Коханою) stay for film/anime/manga.
+**Book tags** (books only): паперова · електронна · аудіо. Media tags (only me / з Коханою) stay for film/anime/manga/анімація.  
+**Game tags:** console dropdown (PSP · PS3 · PS4 · Switch · iOS · PC) + multi store (Steam · GOG · Nintendo · Epic · піратка).  
+**Game statuses:** закинув · пройшов · платина (platinum row/tile fill) · хочу пройти.
 
 ### Optional: live film / TV search on Pages
 
@@ -35,6 +37,13 @@ GitHub Pages has **no server API**. For live Games search:
 3. Re-run workflow **Sync accounts & GitHub Pages**.
 
 The build injects it as `NEXT_PUBLIC_RAWG_API_KEY`. Pages that show RAWG data include a link back to [RAWG](https://rawg.io) (required by their terms). Without the key, use **Add manually** for games.
+
+### Анімація vs Anime
+
+| Tab | Source | Use for |
+| --- | --- | --- |
+| **Anime** | AniList / MAL sync | Japanese anime on MyAnimeList |
+| **Анімація** | OMDb `Genre: Animation` (needs `OMDB_API_KEY`) + TVMaze Animation | Western / other animation (Arcane, Pixar, etc.) |
 
 ---
 
@@ -170,10 +179,11 @@ Example: user `alex`, repo `framevault` → `https://alex.github.io/framevault/`
 
 On the site you should see:
 
-- **Add** (home) — search and Track titles; no vault list on the front page
-- **Vault** — full lifetime list with sort, filters, ratings, and tags
-- Clickable **Films / Series / Anime / Manga** stats open that slice of the vault
-- Ratings from MAL/IMDb sync, plus your own scores and tags (`only me`, `with Liubov`)
+- **Add** (home) — search and Track titles (incl. **Анімація** + **Games**); no vault list on the front page
+- **Vault** — lifetime list with **List / Tiles** toggle, sort, filters, ratings, and tags
+- **Tiles** — poster in a frame; title + progress only under the poster (no comments); green fill when completed/пройшов; platinum fill for **платина**
+- Clickable **Films / Series / Anime / Анімація / Manga / Books / Games** stats open that slice of the vault
+- Ratings from MAL/IMDb sync, plus your own scores and tags
 - Covers filled during sync (IMDb suggestion / TVMaze; optional `OMDB_API_KEY` secret)
 
 ---
@@ -196,8 +206,8 @@ On the site you should see:
 
 Other device: open the site → log in if you need to edit → **Reload sync** to pull the vault you exported from elsewhere.
 
-**Manual add:** use **Add manually** for anything not on your synced MAL/IMDb lists (including TV series).  
-**Progress:** TV series, anime, manga, and books show progress counters. Synced MAL progress is imported when available; you can edit it anytime. IMDb CSV rows typed as TV series import as **TV series** with episode tracking.  
+**Manual add:** use **Add manually** for anything not on your synced MAL/IMDb lists (including TV series and анімація).  
+**Progress:** TV series, anime, анімація, manga, and books show progress counters. Synced MAL progress is imported when available; you can edit it anytime. IMDb CSV rows typed as TV series import as **TV series** with episode tracking.  
 **Covers:** IMDb CSV has no posters — sync looks them up automatically. The browser also fills missing covers after load.
 
 ### 8. Lifetime vault (not a 90-day window)
