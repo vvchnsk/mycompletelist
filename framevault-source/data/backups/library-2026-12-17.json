@@ -1,11 +1,59 @@
 {
-  "syncedAt": "2026-12-17T08:26:36.825Z",
+  "syncedAt": "2026-12-17T08:28:16.717Z",
   "accounts": {
     "malUsername": "WhoopShoop",
     "imdbCsv": "data/imdb/ratings.csv"
   },
   "count": 703,
   "items": [
+    {
+      "id": "198",
+      "kind": "anime",
+      "title": "Speed Grapher",
+      "year": "2005",
+      "image": "https://cdn.myanimelist.net/images/anime/13/12343.jpg",
+      "score": 7.3,
+      "subtitle": "tv",
+      "url": "https://myanimelist.net/anime/198",
+      "status": "completed",
+      "rating": 8,
+      "progressCurrent": 24,
+      "progressTotal": 24,
+      "progressUnit": "episodes",
+      "source": "mal",
+      "account": "WhoopShoop",
+      "addedAt": "2026-12-08T17:30:37.197Z",
+      "updatedAt": "2026-12-17T08:28:06.747Z",
+      "removedFromSource": false,
+      "notes": "Музика дуже гуд\n\"Тебе самозахистити?\"\nале якесь трохи не оч в плані любовних непонятних ліній і трохи гидке моментами",
+      "tags": [
+        "only_me"
+      ]
+    },
+    {
+      "id": "34777",
+      "kind": "anime",
+      "title": "91 Days: Shoal of Time/All Our Yesterdays/Tomorrow and Tomorrow",
+      "year": "2017",
+      "image": "https://cdn.myanimelist.net/images/anime/1692/132999.jpg",
+      "score": 6.9,
+      "subtitle": "special",
+      "url": "https://myanimelist.net/anime/34777",
+      "status": "completed",
+      "rating": 10,
+      "progressCurrent": 1,
+      "progressTotal": 1,
+      "progressUnit": "episodes",
+      "source": "mal",
+      "account": "WhoopShoop",
+      "addedAt": "2026-12-16T16:33:54.490Z",
+      "updatedAt": "2026-12-17T08:27:22.583Z",
+      "removedFromSource": false,
+      "tags": [
+        "only_me"
+      ],
+      "notes": "прикольне, можна глянути ще раз"
+    },
     {
       "id": "tt6517102",
       "kind": "series",
@@ -8350,30 +8398,6 @@
       "image": "https://m.media-amazon.com/images/M/MV5BMTM3MzM3NDE5MV5BMl5BanBnXkFtZTcwNDE5MTUxNA@@._V1_SX300.jpg"
     },
     {
-      "id": "198",
-      "kind": "anime",
-      "title": "Speed Grapher",
-      "year": "2005",
-      "image": "https://cdn.myanimelist.net/images/anime/13/12343.jpg",
-      "score": 7.3,
-      "subtitle": "tv",
-      "url": "https://myanimelist.net/anime/198",
-      "status": "completed",
-      "rating": 8,
-      "progressCurrent": 24,
-      "progressTotal": 24,
-      "progressUnit": "episodes",
-      "source": "mal",
-      "account": "WhoopShoop",
-      "addedAt": "2026-12-08T17:30:37.197Z",
-      "updatedAt": "2026-12-16T23:49:01.878Z",
-      "removedFromSource": false,
-      "notes": "Музика дуже гуд\n\"Тебе самозахистити?\"",
-      "tags": [
-        "only_me"
-      ]
-    },
-    {
       "id": "98270",
       "kind": "manga",
       "title": "Fire Punch",
@@ -12681,26 +12705,6 @@
       "url": "https://myanimelist.net/anime/36649",
       "status": "plan",
       "progressTotal": 24,
-      "progressUnit": "episodes",
-      "source": "mal",
-      "account": "WhoopShoop",
-      "addedAt": "2026-12-16T16:33:54.490Z",
-      "updatedAt": "2026-12-16T23:49:01.878Z",
-      "removedFromSource": false
-    },
-    {
-      "id": "34777",
-      "kind": "anime",
-      "title": "91 Days: Shoal of Time/All Our Yesterdays/Tomorrow and Tomorrow",
-      "year": "2017",
-      "image": "https://cdn.myanimelist.net/images/anime/1692/132999.jpg",
-      "score": 6.9,
-      "subtitle": "special",
-      "url": "https://myanimelist.net/anime/34777",
-      "status": "completed",
-      "rating": 8,
-      "progressCurrent": 1,
-      "progressTotal": 1,
       "progressUnit": "episodes",
       "source": "mal",
       "account": "WhoopShoop",
