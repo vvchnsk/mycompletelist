@@ -1,6 +1,11 @@
 {
-  "updatedAt": "2026-12-20T21:11:14.897Z",
+  "updatedAt": "2026-12-21T13:56:19.869Z",
   "backups": [
+    {
+      "date": "2026-12-21",
+      "file": "data/backups/library-2026-12-21.json",
+      "publicPath": "/data/backups/library-2026-12-21.json"
+    },
     {
       "date": "2026-12-20",
       "file": "data/backups/library-2026-12-20.json",
