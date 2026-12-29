@@ -256,23 +256,27 @@ export async function searchMedia(
     if (hasPublicOmdbKey()) {
       try {
         const results = await searchOmdbClient(query, "film");
-        if (results.length) {
-          return {
-            results,
-            source: "omdb",
-            message: "Live film search via OMDb (IMDb data).",
-          };
-        }
-      } catch {
-        // fall through to demo
+        return {
+          results,
+          source: "omdb",
+          message: results.length
+            ? "Live film search via OMDb (IMDb data)."
+            : "No OMDb film matches — try another title, or Add manually.",
+        };
+      } catch (error) {
+        return {
+          results: [],
+          source: "error",
+          message:
+            error instanceof Error ? error.message : "OMDb film search failed",
+        };
       }
     }
     return {
       results: searchMockFilms(query),
       source: "demo",
-      message: hasPublicOmdbKey()
-        ? "No OMDb matches — showing demo catalog hits."
-        : "Static mode: film search uses the demo catalog. Add GitHub secret NEXT_PUBLIC_OMDB_API_KEY (free key from omdbapi.com) and re-run Actions for live film search. Or Add manually / sync IMDb CSV.",
+      message:
+        "Static mode: film search uses the demo catalog. Add GitHub secret OMDB_API_KEY (the key only, from omdbapi.com) and re-run Actions for live film search. Or Add manually / sync IMDb CSV.",
     };
   }
 

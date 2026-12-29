@@ -11,7 +11,7 @@ Runs **on GitHub**: Actions syncs MAL/IMDb into `library.json`, writes a **dated
 
 ### Optional: live film / TV search on Pages
 
-GitHub Pages has **no server API**. For live Films search, add repo secret **`OMDB_API_KEY`** (free at [omdbapi.com](https://www.omdbapi.com/apikey.aspx)). The Pages build also injects it as `NEXT_PUBLIC_OMDB_API_KEY` so the browser can call OMDb directly. TV series also fall back to **TVMaze** (no key). Without OMDb, Films stay on a small demo catalog (or Add manually / IMDb CSV sync).
+GitHub Pages has **no server API**. For live Films search, add repo secret **`OMDB_API_KEY`** (free at [omdbapi.com](https://www.omdbapi.com/apikey.aspx)). Paste **only the key** (the short code from the activation email) — not the example request URL from the OMDb docs. The Pages build also injects it as `NEXT_PUBLIC_OMDB_API_KEY` so the browser can call OMDb directly. TV series also fall back to **TVMaze** (no key). Without OMDb, Films stay on a small demo catalog (or Add manually / IMDb CSV sync). After changing the secret, re-run **Sync accounts & GitHub Pages**.
 
 ### Optional: Google Books (alongside Open Library)
 

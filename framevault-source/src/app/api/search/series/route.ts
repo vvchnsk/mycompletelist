@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { searchMockSeries } from "@/lib/mock-series";
+import { normalizeOmdbApiKey } from "@/lib/omdb-client";
 import type { SearchResult } from "@/lib/types";
 
 interface OmdbSearchHit {
@@ -83,7 +84,7 @@ export async function GET(request: Request) {
     });
   }
 
-  const apiKey = process.env.OMDB_API_KEY;
+  const apiKey = normalizeOmdbApiKey(process.env.OMDB_API_KEY);
   if (!apiKey) {
     return NextResponse.json({
       results: searchMockSeries(q),

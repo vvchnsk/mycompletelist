@@ -363,6 +363,26 @@ async function tvmazeCover(imdbId) {
   }
 }
 
+/** Accept a bare OMDb key or a pasted docs/example URL. */
+function normalizeOmdbApiKey(raw) {
+  let value = String(raw || "")
+    .trim()
+    .replace(/^['"]|['"]$/g, "");
+  if (!value) return "";
+  const fromQuery = value.match(/[?&]apikey=([^&\s#]+)/i);
+  if (fromQuery?.[1]) {
+    try {
+      value = decodeURIComponent(fromQuery[1]).trim();
+    } catch {
+      value = fromQuery[1].trim();
+    }
+  } else if (/^apikey=/i.test(value)) {
+    value = value.replace(/^apikey=/i, "").trim();
+  }
+  if (/^https?:\/\//i.test(value) || /omdbapi\.com/i.test(value)) return "";
+  return value;
+}
+
 async function omdbCover(imdbId, apiKey) {
   if (!apiKey || !/^tt\d+$/i.test(imdbId)) return undefined;
   try {
@@ -393,7 +413,7 @@ async function resolveCoverForItem(item, omdbKey) {
 
 /** Fill blank posters for IMDb CSV rows (and anything else missing art). */
 async function enrichMissingCovers(items) {
-  const omdbKey = (process.env.OMDB_API_KEY || "").trim();
+  const omdbKey = normalizeOmdbApiKey(process.env.OMDB_API_KEY);
   const missing = items.filter((i) => !i.image);
   if (!missing.length) {
     console.log("Covers: all titles already have posters");

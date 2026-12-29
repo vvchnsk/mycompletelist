@@ -1,4 +1,4 @@
-import { hasPublicOmdbKey } from "./omdb-client";
+import { hasPublicOmdbKey, publicOmdbApiKey } from "./omdb-client";
 import type { SearchResult } from "./types";
 
 /**
@@ -9,7 +9,7 @@ import type { SearchResult } from "./types";
  */
 
 function omdbKey(): string {
-  return (process.env.NEXT_PUBLIC_OMDB_API_KEY || "").trim();
+  return publicOmdbApiKey();
 }
 
 async function omdbSearch(

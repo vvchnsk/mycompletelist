@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { searchMockFilms } from "@/lib/mock-films";
+import { normalizeOmdbApiKey } from "@/lib/omdb-client";
 import type { SearchResult } from "@/lib/types";
 
 
@@ -78,7 +79,7 @@ export async function GET(request: Request) {
     });
   }
 
-  const apiKey = process.env.OMDB_API_KEY;
+  const apiKey = normalizeOmdbApiKey(process.env.OMDB_API_KEY);
   if (!apiKey) {
     return NextResponse.json({
       results: searchMockFilms(q),
